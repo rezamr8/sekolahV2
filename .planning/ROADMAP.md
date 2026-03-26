@@ -50,7 +50,7 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 03-01: Implement Teacher Activity/Journal Reporting
+- [x] 03-01: Implement Teacher Activity/Journal Reporting
 
 ### Phase 4: Sistem Penilaian & Rapor
 **Goal**: Memungkinkan input komponen nilai dan otomatisasi generator rapor semester, yang akhirnya bisa dilihat oleh siswa.
@@ -88,6 +88,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Portal Konfigurasi Basis | 1/1 | Complete | 2026-03-26 |
 | 2. KBM Absensi | 1/1 | Complete | 2026-03-26 |
-| 3. KBM Laporan Guru | 0/1 | Not started | - |
+| 3. KBM Laporan Guru | 1/1 | Complete | 2026-03-26 |
 | 4. Sistem Penilaian & Rapor | 0/2 | Not started | - |
 | 5. PPDB Opsional | 0/1 | Not started | - |

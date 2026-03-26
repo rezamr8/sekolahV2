@@ -1,10 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { Calendar, Clock, MapPin, Users, CheckCircle } from 'lucide-react';
+import { Calendar, Clock, Users, CheckCircle, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { index as jadwalIndex } from '@/routes/guru/jadwal';
 import { show as attendanceShow } from '@/routes/guru/jadwal/attendance';
+import { show as journalShow } from '@/routes/guru/jadwal/journal';
 
 export default function GuruJadwalIndex({ schedules, date, dayName }: any) {
     const breadcrumbs: BreadcrumbItem[] = [
@@ -25,7 +26,7 @@ export default function GuruJadwalIndex({ schedules, date, dayName }: any) {
                         <div className="relative flex items-center justify-between">
                             <div>
                                 <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                                    Jadwal & Absensi KBM
+                                    Jadwal & KBM
                                 </h1>
                                 <p className="mt-2 text-lg text-slate-600">
                                     Hari ini: <strong className="font-bold text-slate-800">{dayName}, {date}</strong>
@@ -84,10 +85,14 @@ export default function GuruJadwalIndex({ schedules, date, dayName }: any) {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="p-4 bg-slate-50 border-t border-slate-100 mt-auto">
-                                    <Link href={attendanceShow({ schedule: schedule.id }, { query: { date } }).url} className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 bg-gradient-to-r from-indigo-600 to-blue-600">
+                                <div className="p-4 bg-slate-50 border-t border-slate-100 mt-auto flex flex-col gap-2">
+                                    <Link href={attendanceShow({ schedule: schedule.id }, { query: { date } }).url} className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-xl text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700">
                                         <CheckCircle className="w-4 h-4 mr-2" />
                                         Isi & Lihat Absensi
+                                    </Link>
+                                    <Link href={journalShow({ schedule: schedule.id }, { query: { date } }).url} className="w-full inline-flex justify-center items-center px-4 py-2 border-2 border-emerald-200 shadow-sm text-sm font-medium rounded-xl text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors">
+                                        <BookOpen className="w-4 h-4 mr-2" />
+                                        Isi Jurnal KBM
                                     </Link>
                                 </div>
                             </div>

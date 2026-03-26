@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Guru\AttendanceController;
 use App\Http\Controllers\Guru\JadwalHarianController;
+use App\Http\Controllers\Guru\TeachingJournalController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\GuruInvalController;
 use App\Http\Controllers\OrangTua\DashboardController as OrangTuaDashboardController;
@@ -42,6 +43,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/guru/jadwal', [JadwalHarianController::class, 'index'])->name('guru.jadwal.index');
         Route::get('/guru/jadwal/{schedule}/attendance', [AttendanceController::class, 'show'])->name('guru.jadwal.attendance.show');
         Route::post('/guru/jadwal/{schedule}/attendance', [AttendanceController::class, 'store'])->name('guru.jadwal.attendance.store');
+        Route::get('/guru/jadwal/{schedule}/journal', [TeachingJournalController::class, 'show'])->name('guru.jadwal.journal.show');
+        Route::post('/guru/jadwal/{schedule}/journal', [TeachingJournalController::class, 'store'])->name('guru.jadwal.journal.store');
     });
 
     // Admin PPDB routes (Super Admin, Panitia PPDB)
@@ -103,6 +106,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/admin/academic/guru-inval', [GuruInvalController::class, 'index'])->name('admin.academic.guru-inval.index');
         Route::post('/admin/academic/guru-inval', [GuruInvalController::class, 'store'])->name('admin.academic.guru-inval.store');
         Route::delete('/admin/academic/guru-inval/{guruInval}', [GuruInvalController::class, 'destroy'])->name('admin.academic.guru-inval.destroy');
+
+        // Jurnal KBM (Admin read-only)
+        Route::get('/admin/academic/jurnal', [App\Http\Controllers\Admin\TeachingJournalController::class, 'index'])->name('admin.academic.jurnal.index');
     });
 
     // Jadwal view (Super Admin, Staf Akademik, Guru)

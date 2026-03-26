@@ -44,4 +44,9 @@ class Guru extends Model
     {
         return $this->hasMany(GuruInval::class);
     }
+
+    public function teachingJournals(): HasMany
+    {
+        return $this->hasMany(TeachingJournal::class);
+    }
 }
