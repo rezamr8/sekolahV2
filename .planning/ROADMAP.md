@@ -25,7 +25,7 @@ Siklus pengembangan lanjutan dari integrasi akademik sekolah ini meliputi pembua
 **Plans**: TBD
 
 Plans:
-- [ ] 01-01: Build Student and Parent Base Dashboard
+- [x] 01-01: Build Student and Parent Base Dashboard
 
 ### Phase 2: Pencatatan Absensi KBM
 **Goal**: Mengintegrasikan rekap absen harian dalam setiap jadwal kelas, hingga tampil di portal siswa.
@@ -86,7 +86,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Portal Konfigurasi Basis | 0/1 | Not started | - |
+| 1. Portal Konfigurasi Basis | 1/1 | Complete | 2026-03-26 |
 | 2. KBM Absensi | 0/1 | Not started | - |
 | 3. KBM Laporan Guru | 0/1 | Not started | - |
 | 4. Sistem Penilaian & Rapor | 0/2 | Not started | - |

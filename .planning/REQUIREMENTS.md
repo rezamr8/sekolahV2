@@ -61,9 +61,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RAP-01 | Phase 4 | Pending |
 | RAP-02 | Phase 4 | Pending |
 | RAP-03 | Phase 4 | Pending |
-| PRT-01 | Phase 1 | Pending |
+| PRT-01 | Phase 1 | Complete |
 | PRT-02 | Phase 4 | Pending |
-| PRT-03 | Phase 1 | Pending |
+| PRT-03 | Phase 1 | Complete |
 | PPDB-01 | Phase 5 | Pending |
 | PPDB-02 | Phase 5 | Pending |
 | PPDB-03 | Phase 5 | Pending |

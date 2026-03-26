@@ -1,0 +1,24 @@
+{
+    "agents": [
+        "claude_code",
+        "opencode",
+        "gemini"
+    ],
+    "guidelines": true,
+    "herd_mcp": false,
+    "mcp": true,
+    "nightwatch_mcp": false,
+    "packages": [
+        "spatie/laravel-permission",
+        "spatie/laravel-medialibrary"
+    ],
+    "sail": false,
+    "skills": [
+        "wayfinder-development",
+        "pest-testing",
+        "inertia-react-development",
+        "tailwindcss-development",
+        "medialibrary-development",
+        "laravel-permission-development"
+    ]
+}

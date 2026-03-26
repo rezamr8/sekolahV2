@@ -1,0 +1,105 @@
+<?php
+
+use App\Http\Controllers\GuruController;
+use App\Http\Controllers\GuruInvalController;
+use App\Http\Controllers\OrangTua\DashboardController as OrangTuaDashboardController;
+use App\Http\Controllers\PpdbRegistrationController;
+use App\Http\Controllers\RombelController;
+use App\Http\Controllers\RombelSiswaController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
+use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\SubjectController;
+use App\Http\Controllers\TahunAjaranController;
+use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Features;
+
+Route::inertia('/', 'welcome', [
+    'canRegister' => Features::enabled(Features::registration()),
+])->name('home');
+
+Route::get('/ppdb/register', [PpdbRegistrationController::class, 'create'])->name('ppdb.create');
+Route::post('/ppdb/register', [PpdbRegistrationController::class, 'store'])->name('ppdb.store');
+Route::get('/ppdb/success/{registration_number}', [PpdbRegistrationController::class, 'success'])->name('ppdb.success');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+
+    // Portal Siswa
+    Route::middleware(['role:Siswa'])->group(function () {
+        Route::get('/siswa/dashboard', [SiswaDashboardController::class, 'index'])->name('siswa.dashboard');
+    });
+
+    // Portal Orang Tua
+    Route::middleware(['role:Orang Tua'])->group(function () {
+        Route::get('/orang-tua/dashboard', [OrangTuaDashboardController::class, 'index'])->name('orang-tua.dashboard');
+    });
+
+    // Admin PPDB routes (Super Admin, Panitia PPDB)
+    Route::middleware(['role:Super Admin|Panitia PPDB'])->group(function () {
+        Route::get('/admin/ppdb', [PpdbRegistrationController::class, 'index'])->name('admin.ppdb.index');
+        Route::get('/admin/ppdb/{ppdbRegistration}', [PpdbRegistrationController::class, 'show'])->name('admin.ppdb.show');
+        Route::post('/admin/ppdb/{ppdbRegistration}/verify', [PpdbRegistrationController::class, 'verify'])->name('admin.ppdb.verify');
+        Route::post('/admin/ppdb/{ppdbRegistration}/accept', [PpdbRegistrationController::class, 'accept'])->name('admin.ppdb.accept');
+        Route::post('/admin/ppdb/{ppdbRegistration}/reject', [PpdbRegistrationController::class, 'reject'])->name('admin.ppdb.reject');
+        Route::post('/admin/ppdb/{ppdbRegistration}/reset-status', [PpdbRegistrationController::class, 'resetStatus'])->name('admin.ppdb.reset-status');
+    });
+
+    // Admin Academic routes (Super Admin, Staf Akademik)
+    Route::middleware(['role:Super Admin|Staf Akademik'])->group(function () {
+        // Guru routes
+        Route::get('/admin/guru', [GuruController::class, 'index'])->name('admin.guru.index');
+        Route::get('/admin/guru/create', [GuruController::class, 'create'])->name('admin.guru.create');
+        Route::post('/admin/guru', [GuruController::class, 'store'])->name('admin.guru.store');
+        Route::get('/admin/guru/{guru}', [GuruController::class, 'show'])->name('admin.guru.show');
+        Route::put('/admin/guru/{guru}', [GuruController::class, 'update'])->name('admin.guru.update');
+        Route::delete('/admin/guru/{guru}', [GuruController::class, 'destroy'])->name('admin.guru.destroy');
+
+        // Siswa routes
+        Route::get('/admin/siswa', [SiswaController::class, 'index'])->name('admin.siswa.index');
+        Route::get('/admin/siswa/{siswa}', [SiswaController::class, 'show'])->name('admin.siswa.show');
+        Route::put('/admin/siswa/{siswa}', [SiswaController::class, 'update'])->name('admin.siswa.update');
+        Route::delete('/admin/siswa/{siswa}', [SiswaController::class, 'destroy'])->name('admin.siswa.destroy');
+
+        // Tahun Ajaran routes
+        Route::get('/admin/academic/tahun-ajaran', [TahunAjaranController::class, 'index'])->name('admin.academic.tahun-ajaran.index');
+        Route::post('/admin/academic/tahun-ajaran', [TahunAjaranController::class, 'store'])->name('admin.academic.tahun-ajaran.store');
+        Route::put('/admin/academic/tahun-ajaran/{tahunAjaran}', [TahunAjaranController::class, 'update'])->name('admin.academic.tahun-ajaran.update');
+        Route::post('/admin/academic/tahun-ajaran/{tahunAjaran}/toggle-active', [TahunAjaranController::class, 'toggleActive'])->name('admin.academic.tahun-ajaran.toggle-active');
+        Route::delete('/admin/academic/tahun-ajaran/{tahunAjaran}', [TahunAjaranController::class, 'destroy'])->name('admin.academic.tahun-ajaran.destroy');
+
+        // Rombel routes
+        Route::get('/admin/academic/rombel', [RombelController::class, 'index'])->name('admin.academic.rombel.index');
+        Route::get('/admin/academic/rombel/{rombel}', [RombelController::class, 'show'])->name('admin.academic.rombel.show');
+        Route::post('/admin/academic/rombel', [RombelController::class, 'store'])->name('admin.academic.rombel.store');
+        Route::put('/admin/academic/rombel/{rombel}', [RombelController::class, 'update'])->name('admin.academic.rombel.update');
+        Route::delete('/admin/academic/rombel/{rombel}', [RombelController::class, 'destroy'])->name('admin.academic.rombel.destroy');
+
+        // Penempatan Siswa routes
+        Route::get('/admin/academic/penempatan', [RombelSiswaController::class, 'index'])->name('admin.academic.penempatan.index');
+        Route::post('/admin/academic/penempatan', [RombelSiswaController::class, 'store'])->name('admin.academic.penempatan.store');
+
+        // Mata Pelajaran routes
+        Route::get('/admin/academic/mata-pelajaran', [SubjectController::class, 'index'])->name('admin.academic.mata-pelajaran.index');
+        Route::post('/admin/academic/mata-pelajaran', [SubjectController::class, 'store'])->name('admin.academic.mata-pelajaran.store');
+        Route::put('/admin/academic/mata-pelajaran/{subject}', [SubjectController::class, 'update'])->name('admin.academic.mata-pelajaran.update');
+        Route::delete('/admin/academic/mata-pelajaran/{subject}', [SubjectController::class, 'destroy'])->name('admin.academic.mata-pelajaran.destroy');
+
+        // Jadwal CRUD (Staf Akademik only)
+        Route::post('/admin/academic/jadwal', [ScheduleController::class, 'store'])->name('admin.academic.jadwal.store');
+        Route::put('/admin/academic/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('admin.academic.jadwal.update');
+        Route::delete('/admin/academic/jadwal/{schedule}', [ScheduleController::class, 'destroy'])->name('admin.academic.jadwal.destroy');
+
+        // Guru Inval
+        Route::get('/admin/academic/guru-inval', [GuruInvalController::class, 'index'])->name('admin.academic.guru-inval.index');
+        Route::post('/admin/academic/guru-inval', [GuruInvalController::class, 'store'])->name('admin.academic.guru-inval.store');
+        Route::delete('/admin/academic/guru-inval/{guruInval}', [GuruInvalController::class, 'destroy'])->name('admin.academic.guru-inval.destroy');
+    });
+
+    // Jadwal view (Super Admin, Staf Akademik, Guru)
+    Route::middleware(['role:Super Admin|Staf Akademik|Guru'])->group(function () {
+        Route::get('/admin/academic/jadwal', [ScheduleController::class, 'index'])->name('admin.academic.jadwal.index');
+    });
+});
+
+require __DIR__.'/settings.php';
