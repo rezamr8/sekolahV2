@@ -39,4 +39,9 @@ class Schedule extends Model
     {
         return $this->hasMany(GuruInval::class);
     }
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
 }

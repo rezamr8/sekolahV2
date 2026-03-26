@@ -37,7 +37,7 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 02-01: Implement Student Daily Attendance
+- [x] 02-01: Implement Student Daily Attendance
 
 ### Phase 3: Jurnal Laporan Kegiatan Guru
 **Goal**: Menghasilkan log penyampaian materi (Jurnal) tiap pertemuan secara runut tanpa terputus, walau guru berhalangan dan digantikan guru inval.
@@ -87,7 +87,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Portal Konfigurasi Basis | 1/1 | Complete | 2026-03-26 |
-| 2. KBM Absensi | 0/1 | Not started | - |
+| 2. KBM Absensi | 1/1 | Complete | 2026-03-26 |
 | 3. KBM Laporan Guru | 0/1 | Not started | - |
 | 4. Sistem Penilaian & Rapor | 0/2 | Not started | - |
 | 5. PPDB Opsional | 0/1 | Not started | - |

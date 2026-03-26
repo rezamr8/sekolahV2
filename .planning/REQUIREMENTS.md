@@ -54,7 +54,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| KBM-01 | Phase 2 | Pending |
+| KBM-01 | Phase 2 | Complete |
 | KBM-02 | Phase 3 | Pending |
 | KBM-03 | Phase 3 | Pending |
 | KBM-04 | Phase 3 | Pending |

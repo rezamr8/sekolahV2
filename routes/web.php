@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Guru\AttendanceController;
+use App\Http\Controllers\Guru\JadwalHarianController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\GuruInvalController;
 use App\Http\Controllers\OrangTua\DashboardController as OrangTuaDashboardController;
@@ -33,6 +35,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Portal Orang Tua
     Route::middleware(['role:Orang Tua'])->group(function () {
         Route::get('/orang-tua/dashboard', [OrangTuaDashboardController::class, 'index'])->name('orang-tua.dashboard');
+    });
+
+    // Portal Guru
+    Route::middleware(['role:Guru'])->group(function () {
+        Route::get('/guru/jadwal', [JadwalHarianController::class, 'index'])->name('guru.jadwal.index');
+        Route::get('/guru/jadwal/{schedule}/attendance', [AttendanceController::class, 'show'])->name('guru.jadwal.attendance.show');
+        Route::post('/guru/jadwal/{schedule}/attendance', [AttendanceController::class, 'store'])->name('guru.jadwal.attendance.store');
     });
 
     // Admin PPDB routes (Super Admin, Panitia PPDB)
