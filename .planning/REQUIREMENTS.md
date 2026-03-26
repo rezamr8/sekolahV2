@@ -54,24 +54,24 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| KBM-01 | TBA | Pending |
-| KBM-02 | TBA | Pending |
-| KBM-03 | TBA | Pending |
-| KBM-04 | TBA | Pending |
-| RAP-01 | TBA | Pending |
-| RAP-02 | TBA | Pending |
-| RAP-03 | TBA | Pending |
-| PRT-01 | TBA | Pending |
-| PRT-02 | TBA | Pending |
-| PRT-03 | TBA | Pending |
-| PPDB-01 | TBA | Pending |
-| PPDB-02 | TBA | Pending |
-| PPDB-03 | TBA | Pending |
+| KBM-01 | Phase 2 | Pending |
+| KBM-02 | Phase 3 | Pending |
+| KBM-03 | Phase 3 | Pending |
+| KBM-04 | Phase 3 | Pending |
+| RAP-01 | Phase 4 | Pending |
+| RAP-02 | Phase 4 | Pending |
+| RAP-03 | Phase 4 | Pending |
+| PRT-01 | Phase 1 | Pending |
+| PRT-02 | Phase 4 | Pending |
+| PRT-03 | Phase 1 | Pending |
+| PPDB-01 | Phase 5 | Pending |
+| PPDB-02 | Phase 5 | Pending |
+| PPDB-03 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 13 total
-- Mapped to phases: 0
-- Unmapped: 13 ⚠️
+- Mapped to phases: 13
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-26*
