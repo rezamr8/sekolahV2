@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Guru\AttendanceController;
+use App\Http\Controllers\Guru\GradeController;
 use App\Http\Controllers\Guru\JadwalHarianController;
 use App\Http\Controllers\Guru\TeachingJournalController;
 use App\Http\Controllers\GuruController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\RombelController;
 use App\Http\Controllers\RombelSiswaController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
+use App\Http\Controllers\Siswa\ReportCardController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TahunAjaranController;
@@ -24,6 +26,9 @@ Route::inertia('/', 'welcome', [
 Route::get('/ppdb/register', [PpdbRegistrationController::class, 'create'])->name('ppdb.create');
 Route::post('/ppdb/register', [PpdbRegistrationController::class, 'store'])->name('ppdb.store');
 Route::get('/ppdb/success/{registration_number}', [PpdbRegistrationController::class, 'success'])->name('ppdb.success');
+Route::get('/ppdb/check-status', [PpdbRegistrationController::class, 'checkStatus'])->name('ppdb.check-status');
+Route::post('/ppdb/check-status', [PpdbRegistrationController::class, 'fetchStatus'])->name('ppdb.fetch-status');
+Route::post('/ppdb/update-score/{ppdbRegistration}', [PpdbRegistrationController::class, 'updateScore'])->name('ppdb.update-score');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
@@ -31,6 +36,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Portal Siswa
     Route::middleware(['role:Siswa'])->group(function () {
         Route::get('/siswa/dashboard', [SiswaDashboardController::class, 'index'])->name('siswa.dashboard');
+        Route::get('/siswa/report-cards', [ReportCardController::class, 'index'])->name('siswa.report-cards.index');
     });
 
     // Portal Orang Tua
@@ -45,11 +51,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/guru/jadwal/{schedule}/attendance', [AttendanceController::class, 'store'])->name('guru.jadwal.attendance.store');
         Route::get('/guru/jadwal/{schedule}/journal', [TeachingJournalController::class, 'show'])->name('guru.jadwal.journal.show');
         Route::post('/guru/jadwal/{schedule}/journal', [TeachingJournalController::class, 'store'])->name('guru.jadwal.journal.store');
+
+        // Grading
+        Route::get('/guru/grades', [GradeController::class, 'index'])->name('guru.grades.index');
+        Route::get('/guru/grades/{rombel}/{subject}', [GradeController::class, 'show'])->name('guru.grades.show');
+        Route::post('/guru/grades/{rombel}/{subject}', [GradeController::class, 'store'])->name('guru.grades.store');
     });
 
     // Admin PPDB routes (Super Admin, Panitia PPDB)
     Route::middleware(['role:Super Admin|Panitia PPDB'])->group(function () {
         Route::get('/admin/ppdb', [PpdbRegistrationController::class, 'index'])->name('admin.ppdb.index');
+        Route::get('/admin/ppdb/ranking', [PpdbRegistrationController::class, 'ranking'])->name('admin.ppdb.ranking');
         Route::get('/admin/ppdb/{ppdbRegistration}', [PpdbRegistrationController::class, 'show'])->name('admin.ppdb.show');
         Route::post('/admin/ppdb/{ppdbRegistration}/verify', [PpdbRegistrationController::class, 'verify'])->name('admin.ppdb.verify');
         Route::post('/admin/ppdb/{ppdbRegistration}/accept', [PpdbRegistrationController::class, 'accept'])->name('admin.ppdb.accept');
@@ -109,6 +121,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Jurnal KBM (Admin read-only)
         Route::get('/admin/academic/jurnal', [App\Http\Controllers\Admin\TeachingJournalController::class, 'index'])->name('admin.academic.jurnal.index');
+
+        // Report Cards
+        Route::get('/admin/academic/report-cards', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'index'])->name('admin.academic.report-cards.index');
+        Route::get('/admin/academic/report-cards/{rombel}', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'listStudents'])->name('admin.academic.report-cards.students');
+        Route::get('/admin/academic/report-cards/{rombel}/{siswa}', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'show'])->name('admin.academic.report-cards.show');
+        Route::patch('/admin/academic/report-cards/{siswa}', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'update'])->name('admin.academic.report-cards.update');
     });
 
     // Jadwal view (Super Admin, Staf Akademik, Guru)

@@ -3,12 +3,14 @@ import {
     BookOpen,
     CalendarClock,
     CalendarDays,
+    FileText,
     FolderGit2,
     GraduationCap,
     LayoutGrid,
     Library,
     School,
-    UserIcon,
+    Trophy,
+    User,
     UserPlus,
     Users,
 } from 'lucide-react';
@@ -40,6 +42,12 @@ const allNavItems: NavItemWithRoles[] = [
         title: 'PPDB',
         href: '/admin/ppdb',
         icon: Users,
+        roles: ['Super Admin', 'Panitia PPDB'],
+    },
+    {
+        title: 'Ranking Seleksi',
+        href: '/admin/ppdb/ranking',
+        icon: Trophy,
         roles: ['Super Admin', 'Panitia PPDB'],
     },
     {
@@ -75,7 +83,7 @@ const allNavItems: NavItemWithRoles[] = [
     {
         title: 'Guru Inval',
         href: '/admin/academic/guru-inval',
-        icon: UserIcon,
+        icon: User,
         roles: ['Super Admin', 'Staf Akademik'],
     },
     {
@@ -86,9 +94,33 @@ const allNavItems: NavItemWithRoles[] = [
     },
     {
         title: 'Data Siswa',
-        icon: UserIcon,
+        icon: User,
         href: '/admin/siswa',
         roles: ['Super Admin', 'Staf Akademik'],
+    },
+    {
+        title: 'Input Nilai',
+        icon: GraduationCap,
+        href: '/guru/grades',
+        roles: ['Guru'],
+    },
+    {
+        title: 'Jurnal KBM',
+        icon: BookOpen,
+        href: '/admin/academic/jurnal',
+        roles: ['Super Admin', 'Staf Akademik'],
+    },
+    {
+        title: 'Manajemen Rapor',
+        icon: FileText,
+        href: '/admin/academic/report-cards',
+        roles: ['Super Admin', 'Staf Akademik', 'Guru'],
+    },
+    {
+        title: 'Laporan Belajar',
+        icon: BookOpen,
+        href: '/siswa/report-cards',
+        roles: ['Siswa'],
     },
 ];
 

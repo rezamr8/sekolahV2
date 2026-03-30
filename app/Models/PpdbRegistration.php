@@ -33,6 +33,7 @@ class PpdbRegistration extends Model implements HasMedia
         'email_orang_tua',
         'pekerjaan_orang_tua',
         'status',
+        'average_score',
         'user_id',
     ];
 

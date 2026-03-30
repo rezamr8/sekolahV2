@@ -3,16 +3,81 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePpdbRegistrationRequest;
+use App\Http\Requests\UpdatePpdbScoreRequest;
 use App\Models\PpdbRegistration;
 use App\Models\Siswa;
+use App\Models\TahunAjaran;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PpdbRegistrationController extends Controller
 {
+    public function checkStatus(Request $request): Response
+    {
+        $registration = null;
+        if ($request->has('registration_number')) {
+            $registration = PpdbRegistration::where('registration_number', $request->registration_number)->first();
+        }
+
+        $tahunAjaran = TahunAjaran::where('is_active', true)->first();
+
+        return Inertia::render('ppdb/check-status', [
+            'registration' => $registration,
+            'isSelective' => $tahunAjaran?->is_ppdb_selective ?? false,
+            'filters' => $request->only('registration_number'),
+        ]);
+    }
+
+    public function fetchStatus(Request $request): Response
+    {
+        $request->validate([
+            'registration_number' => 'required|string',
+        ]);
+
+        $registration = PpdbRegistration::where('registration_number', $request->registration_number)->first();
+
+        $tahunAjaran = TahunAjaran::where('is_active', true)->first();
+
+        return Inertia::render('ppdb/check-status', [
+            'registration' => $registration,
+            'isSelective' => $tahunAjaran?->is_ppdb_selective ?? false,
+            'filters' => $request->only('registration_number'),
+        ]);
+    }
+
+    public function updateScore(UpdatePpdbScoreRequest $request, PpdbRegistration $ppdbRegistration): RedirectResponse
+    {
+        $tahunAjaran = TahunAjaran::where('is_active', true)->first();
+
+        if (! ($tahunAjaran?->is_ppdb_selective)) {
+            return back()->with('error', 'Fitur seleksi tidak aktif.');
+        }
+
+        if ($ppdbRegistration->status !== 'verified') {
+            return back()->with('error', 'Pendaftaran harus diverifikasi admin sebelum input nilai.');
+        }
+
+        $ppdbRegistration->update($request->validated());
+
+        return back()->with('success', 'Nilai rerata berhasil disimpan.');
+    }
+
+    public function ranking(): Response
+    {
+        $registrations = PpdbRegistration::where('status', 'verified')
+            ->whereNotNull('average_score')
+            ->orderBy('average_score', 'desc')
+            ->get();
+
+        return Inertia::render('ppdb/ranking', [
+            'registrations' => $registrations,
+        ]);
+    }
+
     public function create(): Response
     {
         return Inertia::render('ppdb/create');

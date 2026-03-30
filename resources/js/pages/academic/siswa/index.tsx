@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { UserIcon, Search, School, UserCheck, Inbox, Eye } from 'lucide-react';
+import { User, Search, School, UserCheck, Inbox, Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -126,7 +126,7 @@ export default function Index({ siswas, filters }: { siswas: any, filters: any }
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
                                                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30">
-                                                    <UserIcon className="h-4 w-4" />
+                                                    <User className="h-4 w-4" />
                                                 </div>
                                                 <span className="font-semibold text-foreground">
                                                     {siswa.user.name}

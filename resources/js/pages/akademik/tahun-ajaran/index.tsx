@@ -31,6 +31,7 @@ interface TahunAjaran {
     id: number;
     name: string;
     is_active: boolean;
+    is_ppdb_selective: boolean;
     created_at: string;
 }
 
@@ -40,6 +41,7 @@ export default function Index({ tahunAjarans }: { tahunAjarans: TahunAjaran[] })
     const { data, setData, post, put, delete: destroy, processing, reset, errors } = useForm({
         name: '',
         is_active: false,
+        is_ppdb_selective: false,
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -65,6 +67,7 @@ export default function Index({ tahunAjarans }: { tahunAjarans: TahunAjaran[] })
         setData({
             name: ta.name,
             is_active: ta.is_active,
+            is_ppdb_selective: ta.is_ppdb_selective,
         });
     };
 
@@ -133,6 +136,18 @@ export default function Index({ tahunAjarans }: { tahunAjarans: TahunAjaran[] })
                                         Aktifkan Langsung
                                     </label>
                                 </div>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        id="is_ppdb_selective"
+                                        checked={data.is_ppdb_selective}
+                                        onChange={(e) => setData('is_ppdb_selective', e.target.checked)}
+                                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    />
+                                    <label htmlFor="is_ppdb_selective" className="text-sm font-medium text-gray-700">
+                                        Jalur Seleksi PPDB
+                                    </label>
+                                </div>
                                 <div className="flex gap-2 pt-2">
                                     <Button type="submit" className="flex-1" disabled={processing}>
                                         {editingId ? (
@@ -160,6 +175,7 @@ export default function Index({ tahunAjarans }: { tahunAjarans: TahunAjaran[] })
                                         <tr className="bg-gray-50 text-left font-semibold text-gray-600">
                                             <th className="px-6 py-4 uppercase tracking-wider">Tahun Ajaran</th>
                                             <th className="px-6 py-4 uppercase tracking-wider text-center">Status</th>
+                                            <th className="px-6 py-4 uppercase tracking-wider text-center">Jalur Seleksi</th>
                                             <th className="px-6 py-4 uppercase tracking-wider text-right">Aksi</th>
                                         </tr>
                                     </thead>
@@ -191,6 +207,13 @@ export default function Index({ tahunAjarans }: { tahunAjarans: TahunAjaran[] })
                                                             </Badge>
                                                         )}
                                                     </button>
+                                                </td>
+                                                <td className="px-6 py-4 text-center font-bold">
+                                                    {ta.is_ppdb_selective ? (
+                                                        <span className="text-indigo-600 dark:text-indigo-400">SELEKTIF</span>
+                                                    ) : (
+                                                        <span className="text-gray-400">REGULER</span>
+                                                    )}
                                                 </td>
                                                 <td className="px-6 py-4 text-right">
                                                     <div className="flex justify-end gap-2">

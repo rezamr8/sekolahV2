@@ -7,6 +7,7 @@ import {
     ShieldCheck,
     UserPlus,
     ClipboardList,
+    Trophy,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,6 +38,11 @@ export default function Index({ registrations }: { registrations: any }) {
                             dan penerimaan.
                         </p>
                     </div>
+                    <Button asChild className="bg-indigo-600 font-bold hover:bg-indigo-700">
+                        <Link href="/admin/ppdb/ranking">
+                            <Trophy className="mr-2 h-4 w-4" /> Lihat Ranking Seleksi
+                        </Link>
+                    </Button>
                 </div>
 
                 {/* Status Toggles/Cards */}

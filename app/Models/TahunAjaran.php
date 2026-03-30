@@ -13,12 +13,14 @@ class TahunAjaran extends Model
     protected $fillable = [
         'name',
         'is_active',
+        'is_ppdb_selective',
     ];
 
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
+            'is_ppdb_selective' => 'boolean',
         ];
     }
 

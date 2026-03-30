@@ -28,4 +28,9 @@ class Subject extends Model
     {
         return $this->belongsToMany(Guru::class);
     }
+
+    public function grades(): HasMany
+    {
+        return $this->hasMany(Grade::class);
+    }
 }

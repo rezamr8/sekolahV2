@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
+use App\Models\ReportCard;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,10 +27,19 @@ class DashboardController extends Controller
             }
         }
 
+        $activeReportCard = null;
+        if ($siswa) {
+            $activeReportCard = ReportCard::where('siswa_id', $siswa->id)
+                ->whereIn('status', ['published', 'locked'])
+                ->latest()
+                ->first();
+        }
+
         return Inertia::render('siswa/dashboard', [
             'rombel' => $rombel,
             'schedules' => $schedules,
             'siswa' => $siswa,
+            'activeReportCard' => $activeReportCard,
         ]);
     }
 }

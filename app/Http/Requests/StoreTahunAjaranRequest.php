@@ -25,6 +25,7 @@ class StoreTahunAjaranRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'is_active' => 'boolean',
+            'is_ppdb_selective' => 'boolean',
         ];
     }
 }

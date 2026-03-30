@@ -51,13 +51,23 @@ export default function Success({ registration }: { registration: any }) {
                             </p>
                         </div>
 
-                        <Button
-                            asChild
-                            size="lg"
-                            className="h-12 text-base font-semibold shadow-lg shadow-indigo-500/20 transition-transform active:scale-95"
-                        >
-                            <Link href="/">Back to Home</Link>
-                        </Button>
+                        <div className="grid grid-cols-2 gap-4">
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="lg"
+                                className="h-12 text-base font-semibold transition-transform active:scale-95"
+                            >
+                                <Link href="/">Back to Home</Link>
+                            </Button>
+                            <Button
+                                asChild
+                                size="lg"
+                                className="h-12 text-base font-semibold shadow-lg shadow-indigo-500/20 transition-transform active:scale-95"
+                            >
+                                <Link href={`/ppdb/check-status?registration_number=${registration.registration_number}`}>Check Status</Link>
+                            </Button>
+                        </div>
                     </div>
                 </div>
             </div>
