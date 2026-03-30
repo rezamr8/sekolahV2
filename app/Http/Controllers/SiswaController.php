@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateSiswaProfileRequest;
 use App\Http\Requests\UpdateSiswaRequest;
 use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
@@ -36,7 +37,7 @@ class SiswaController extends Controller
 
     public function show(Siswa $siswa): Response
     {
-        $siswa->load(['user', 'registration', 'rombels.tahunAjaran']);
+        $siswa->load(['user', 'registration', 'profile', 'rombels.tahunAjaran']);
 
         return Inertia::render('academic/siswa/show', [
             'siswa' => $siswa,
@@ -56,6 +57,16 @@ class SiswaController extends Controller
         }
 
         return back()->with('success', 'Data siswa berhasil diperbarui.');
+    }
+
+    public function updateProfile(UpdateSiswaProfileRequest $request, Siswa $siswa): RedirectResponse
+    {
+        $siswa->profile()->updateOrCreate(
+            ['siswa_id' => $siswa->id],
+            $request->validated()
+        );
+
+        return back()->with('success', 'Profil siswa berhasil diperbarui.');
     }
 
     public function destroy(Siswa $siswa): RedirectResponse

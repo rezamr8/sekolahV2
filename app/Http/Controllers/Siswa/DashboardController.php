@@ -39,6 +39,7 @@ class DashboardController extends Controller
             'rombel' => $rombel,
             'schedules' => $schedules,
             'siswa' => $siswa,
+            'profile' => $siswa?->profile,
             'activeReportCard' => $activeReportCard,
         ]);
     }

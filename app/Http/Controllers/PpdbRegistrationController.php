@@ -6,6 +6,7 @@ use App\Http\Requests\StorePpdbRegistrationRequest;
 use App\Http\Requests\UpdatePpdbScoreRequest;
 use App\Models\PpdbRegistration;
 use App\Models\Siswa;
+use App\Models\SiswaProfile;
 use App\Models\TahunAjaran;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -159,6 +160,23 @@ class PpdbRegistrationController extends Controller
                 'nis' => $nis,
             ]
         );
+
+        SiswaProfile::create([
+            'siswa_id' => $siswa->id,
+            'nik' => $ppdbRegistration->nik,
+            'nisn' => $ppdbRegistration->nisn,
+            'tempat_lahir' => $ppdbRegistration->tempat_lahir,
+            'tanggal_lahir' => $ppdbRegistration->tanggal_lahir,
+            'jenis_kelamin' => $ppdbRegistration->jenis_kelamin,
+            'alamat' => $ppdbRegistration->alamat,
+            'asal_sekolah' => $ppdbRegistration->asal_sekolah,
+            'npsn_sekolah_asal' => $ppdbRegistration->npsn_sekolah_asal,
+            'tahun_lulus' => $ppdbRegistration->tahun_lulus,
+            'nama_orang_tua' => $ppdbRegistration->nama_orang_tua,
+            'pekerjaan_orang_tua' => $ppdbRegistration->pekerjaan_orang_tua,
+            'nomor_hp_orang_tua' => $ppdbRegistration->nomor_hp_orang_tua,
+            'email_orang_tua' => $ppdbRegistration->email_orang_tua,
+        ]);
 
         if ($ppdbRegistration->email_orang_tua && $ppdbRegistration->nama_orang_tua) {
             $orangTuaUser = User::firstOrCreate(

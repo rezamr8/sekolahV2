@@ -12,10 +12,12 @@ use App\Http\Controllers\RombelController;
 use App\Http\Controllers\RombelSiswaController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
+use App\Http\Controllers\Siswa\ProfileController;
 use App\Http\Controllers\Siswa\ReportCardController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TahunAjaranController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -37,6 +39,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:Siswa'])->group(function () {
         Route::get('/siswa/dashboard', [SiswaDashboardController::class, 'index'])->name('siswa.dashboard');
         Route::get('/siswa/report-cards', [ReportCardController::class, 'index'])->name('siswa.report-cards.index');
+        Route::put('/siswa/profile', [ProfileController::class, 'update'])->name('siswa.profile.update');
     });
 
     // Portal Orang Tua
@@ -83,6 +86,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/admin/siswa', [SiswaController::class, 'index'])->name('admin.siswa.index');
         Route::get('/admin/siswa/{siswa}', [SiswaController::class, 'show'])->name('admin.siswa.show');
         Route::put('/admin/siswa/{siswa}', [SiswaController::class, 'update'])->name('admin.siswa.update');
+        Route::put('/admin/siswa/{siswa}/profile', [SiswaController::class, 'updateProfile'])->name('admin.siswa.profile.update');
         Route::delete('/admin/siswa/{siswa}', [SiswaController::class, 'destroy'])->name('admin.siswa.destroy');
 
         // Tahun Ajaran routes
@@ -133,6 +137,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:Super Admin|Staf Akademik|Guru'])->group(function () {
         Route::get('/admin/academic/jadwal', [ScheduleController::class, 'index'])->name('admin.academic.jadwal.index');
     });
+    // Impersonate
+    Route::middleware(['role:Super Admin'])->group(function () {
+        Route::get('/admin/impersonate/take/{user}', function (User $user) {
+            auth()->user()->impersonate($user);
+
+            return redirect()->route('dashboard');
+        })->name('admin.impersonate.take');
+    });
+
+    Route::get('/admin/impersonate/leave', function () {
+        auth()->user()->leaveImpersonation();
+
+        return redirect()->route('admin.guru.index');
+    })->name('admin.impersonate.leave');
 });
 
 require __DIR__.'/settings.php';
