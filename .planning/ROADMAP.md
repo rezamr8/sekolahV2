@@ -26,7 +26,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 - [ ] Phase 1: Edit Profil Detail Siswa (0/2 plans) — planned 2026-03-30
 
 Plans:
-- [ ] 01-01-PLAN.md — Backend: migration, model, controllers, PPDB data copy, tests
+- [x] 01-01-PLAN.md — Backend: migration, model, controllers, PPDB data copy, tests
 - [ ] 01-02-PLAN.md — Frontend: admin edit modal, siswa dashboard profile section
 
 </details>
