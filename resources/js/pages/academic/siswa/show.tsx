@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
-import { 
-    User, 
+import { useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import {
+    User,
     ChevronLeft,
     GraduationCap,
     CalendarDays,
@@ -13,12 +14,35 @@ import {
     UserCircle,
     Inbox,
     Users,
-    Phone
+    Phone,
+    Pencil,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
+
+interface SiswaProfile {
+    id: number;
+    nik: string | null;
+    nisn: string | null;
+    tempat_lahir: string | null;
+    tanggal_lahir: string | null;
+    jenis_kelamin: string | null;
+    alamat: string | null;
+    asal_sekolah: string | null;
+    npsn_sekolah_asal: string | null;
+    tahun_lulus: string | null;
+    nama_orang_tua: string | null;
+    pekerjaan_orang_tua: string | null;
+    nomor_hp_orang_tua: string | null;
+    email_orang_tua: string | null;
+}
 
 interface Siswa {
     id: number;
@@ -27,6 +51,7 @@ interface Siswa {
         name: string;
         email: string;
     };
+    profile: SiswaProfile | null;
     registration?: {
         id: number;
         registration_number: string;
@@ -48,6 +73,30 @@ interface Siswa {
 }
 
 export default function Show({ siswa }: { siswa: Siswa }) {
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [form, setForm] = useState({
+        nik: siswa.profile?.nik || '',
+        nisn: siswa.profile?.nisn || '',
+        tempat_lahir: siswa.profile?.tempat_lahir || '',
+        tanggal_lahir: siswa.profile?.tanggal_lahir || '',
+        jenis_kelamin: siswa.profile?.jenis_kelamin || '',
+        alamat: siswa.profile?.alamat || '',
+        asal_sekolah: siswa.profile?.asal_sekolah || '',
+        npsn_sekolah_asal: siswa.profile?.npsn_sekolah_asal || '',
+        tahun_lulus: siswa.profile?.tahun_lulus || '',
+        nama_orang_tua: siswa.profile?.nama_orang_tua || '',
+        pekerjaan_orang_tua: siswa.profile?.pekerjaan_orang_tua || '',
+        nomor_hp_orang_tua: siswa.profile?.nomor_hp_orang_tua || '',
+        email_orang_tua: siswa.profile?.email_orang_tua || '',
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        router.put(`/admin/siswa/${siswa.id}/profile`, form, {
+            onSuccess: () => setDialogOpen(false),
+        });
+    };
+
     const breadcrumbs: BreadcrumbItem[] = [
         {
             title: 'Akademik',
@@ -86,6 +135,10 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                             </p>
                         </div>
                     </div>
+                    <Button onClick={() => setDialogOpen(true)} variant="outline" size="sm">
+                        <Pencil className="mr-2 h-4 w-4" />
+                        Edit Profil
+                    </Button>
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-3">
@@ -242,7 +295,53 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                                 <h3 className="font-bold text-foreground">Data Orang Tua / Wali</h3>
                             </div>
                             <div className="p-6">
-                                {siswa.registration ? (
+                                {siswa.profile ? (
+                                    <div className="grid gap-6 md:grid-cols-2">
+                                        <div className="space-y-4">
+                                            <div className="flex flex-col gap-1">
+                                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Nama Orang Tua</span>
+                                                <div className="flex items-center gap-2">
+                                                    <UserCircle className="h-4 w-4 text-indigo-500" />
+                                                    <p className="font-bold text-foreground">{siswa.profile.nama_orang_tua || '-'}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col gap-1">
+                                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pekerjaan</span>
+                                                <div className="flex items-center gap-2">
+                                                    <ClipboardList className="h-4 w-4 text-indigo-500" />
+                                                    <p className="text-sm font-medium">{siswa.profile.pekerjaan_orang_tua || '-'}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-4">
+                                            <div className="flex flex-col gap-1">
+                                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Nomor HP / WhatsApp</span>
+                                                <div className="flex items-center gap-2">
+                                                    <Phone className="h-4 w-4 text-indigo-500" />
+                                                    {siswa.profile.nomor_hp_orang_tua ? (
+                                                        <a
+                                                            href={`https://wa.me/${siswa.profile.nomor_hp_orang_tua.replace(/^0/, '62')}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="text-sm font-bold text-indigo-600 hover:underline"
+                                                        >
+                                                            {siswa.profile.nomor_hp_orang_tua}
+                                                        </a>
+                                                    ) : (
+                                                        <p className="text-sm font-medium">-</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col gap-1">
+                                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Email</span>
+                                                <div className="flex items-center gap-2">
+                                                    <Mail className="h-4 w-4 text-indigo-500" />
+                                                    <p className="text-sm font-medium">{siswa.profile.email_orang_tua || '-'}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : siswa.registration ? (
                                     <div className="grid gap-6 md:grid-cols-2">
                                         <div className="space-y-4">
                                             <div className="flex flex-col gap-1">
@@ -266,9 +365,9 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                                                 <div className="flex items-center gap-2">
                                                     <Phone className="h-4 w-4 text-indigo-500" />
                                                     {siswa.registration.nomor_hp_orang_tua ? (
-                                                        <a 
-                                                            href={`https://wa.me/${siswa.registration.nomor_hp_orang_tua.replace(/^0/, '62')}`} 
-                                                            target="_blank" 
+                                                        <a
+                                                            href={`https://wa.me/${siswa.registration.nomor_hp_orang_tua.replace(/^0/, '62')}`}
+                                                            target="_blank"
                                                             rel="noopener noreferrer"
                                                             className="text-sm font-bold text-indigo-600 hover:underline"
                                                         >
@@ -291,7 +390,7 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                                 ) : (
                                     <div className="flex flex-col items-center justify-center py-8 text-center bg-muted/20 rounded-lg border border-dashed">
                                         <Users className="h-10 w-10 text-muted-foreground/30 mb-2" />
-                                        <p className="text-sm text-muted-foreground italic">Data orang tua tidak tersedia untuk pendaftaran manual.</p>
+                                        <p className="text-sm text-muted-foreground italic">Data orang tua belum tersedia. Klik "Edit Profil" untuk menambahkan.</p>
                                     </div>
                                 )}
                             </div>
@@ -309,6 +408,100 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                         </div>
                     </div>
                 </div>
+
+                {/* Edit Profil Dialog */}
+                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                    <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+                        <DialogHeader>
+                            <DialogTitle>Edit Profil Siswa</DialogTitle>
+                            <DialogDescription>Perbarui data personal siswa. Semua field bersifat opsional.</DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            {/* Identitas Section */}
+                            <div className="space-y-4">
+                                <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight">Identitas</h4>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <Label htmlFor="nik">NIK</Label>
+                                        <Input id="nik" value={form.nik} onChange={e => setForm({...form, nik: e.target.value})} placeholder="16 digit NIK" />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="nisn">NISN</Label>
+                                        <Input id="nisn" value={form.nisn} onChange={e => setForm({...form, nisn: e.target.value})} placeholder="10 digit NISN" />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="tempat_lahir">Tempat Lahir</Label>
+                                        <Input id="tempat_lahir" value={form.tempat_lahir} onChange={e => setForm({...form, tempat_lahir: e.target.value})} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="tanggal_lahir">Tanggal Lahir</Label>
+                                        <Input id="tanggal_lahir" type="date" value={form.tanggal_lahir} onChange={e => setForm({...form, tanggal_lahir: e.target.value})} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="jenis_kelamin">Jenis Kelamin</Label>
+                                        <Select value={form.jenis_kelamin} onValueChange={v => setForm({...form, jenis_kelamin: v})}>
+                                            <SelectTrigger className="w-full"><SelectValue placeholder="Pilih" /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="L">Laki-laki</SelectItem>
+                                                <SelectItem value="P">Perempuan</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
+                            </div>
+                            {/* Alamat & Asal Sekolah Section */}
+                            <div className="space-y-4">
+                                <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight">Alamat & Asal Sekolah</h4>
+                                <div>
+                                    <Label htmlFor="alamat">Alamat</Label>
+                                    <Textarea id="alamat" value={form.alamat} onChange={e => setForm({...form, alamat: e.target.value})} />
+                                </div>
+                                <div className="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <Label htmlFor="asal_sekolah">Asal Sekolah</Label>
+                                        <Input id="asal_sekolah" value={form.asal_sekolah} onChange={e => setForm({...form, asal_sekolah: e.target.value})} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="npsn_sekolah_asal">NPSN Asal</Label>
+                                        <Input id="npsn_sekolah_asal" value={form.npsn_sekolah_asal} onChange={e => setForm({...form, npsn_sekolah_asal: e.target.value})} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="tahun_lulus">Tahun Lulus</Label>
+                                        <Input id="tahun_lulus" value={form.tahun_lulus} onChange={e => setForm({...form, tahun_lulus: e.target.value})} placeholder="2024" />
+                                    </div>
+                                </div>
+                            </div>
+                            {/* Orang Tua Section */}
+                            <div className="space-y-4">
+                                <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight">Data Orang Tua / Wali</h4>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <Label htmlFor="nama_orang_tua">Nama Orang Tua</Label>
+                                        <Input id="nama_orang_tua" value={form.nama_orang_tua} onChange={e => setForm({...form, nama_orang_tua: e.target.value})} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="pekerjaan_orang_tua">Pekerjaan</Label>
+                                        <Input id="pekerjaan_orang_tua" value={form.pekerjaan_orang_tua} onChange={e => setForm({...form, pekerjaan_orang_tua: e.target.value})} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="nomor_hp_orang_tua">No. HP / WhatsApp</Label>
+                                        <Input id="nomor_hp_orang_tua" value={form.nomor_hp_orang_tua} onChange={e => setForm({...form, nomor_hp_orang_tua: e.target.value})} />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="email_orang_tua">Email</Label>
+                                        <Input id="email_orang_tua" type="email" value={form.email_orang_tua} onChange={e => setForm({...form, email_orang_tua: e.target.value})} />
+                                    </div>
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button type="button" variant="outline">Batal</Button>
+                                </DialogClose>
+                                <Button type="submit">Simpan Perubahan</Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
             </div>
         </AppLayout>
     );

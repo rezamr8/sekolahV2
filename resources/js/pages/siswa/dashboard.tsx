@@ -1,8 +1,14 @@
-import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard as siswaDashboard } from '@/routes/siswa';
 import type { BreadcrumbItem } from '@/types';
-import { BookOpen, Calendar, Clock, GraduationCap, AlertCircle, Home } from 'lucide-react';
+import { BookOpen, Calendar, Clock, GraduationCap, AlertCircle, Home, Pencil, X, Save, UserCircle } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -10,6 +16,22 @@ const breadcrumbs: BreadcrumbItem[] = [
         href: siswaDashboard(),
     },
 ];
+
+interface SiswaProfile {
+    nik: string | null;
+    nisn: string | null;
+    tempat_lahir: string | null;
+    tanggal_lahir: string | null;
+    jenis_kelamin: string | null;
+    alamat: string | null;
+    asal_sekolah: string | null;
+    npsn_sekolah_asal: string | null;
+    tahun_lulus: string | null;
+    nama_orang_tua: string | null;
+    pekerjaan_orang_tua: string | null;
+    nomor_hp_orang_tua: string | null;
+    email_orang_tua: string | null;
+}
 
 interface Schedule {
     id: number;
@@ -37,11 +59,55 @@ interface Rombel {
 interface PageProps {
     rombel: Rombel | null;
     schedules: Schedule[];
-    siswa: any; // Add more specific type if beneficial
+    siswa: any;
     activeReportCard: any;
+    profile: SiswaProfile | null;
 }
 
-export default function SiswaDashboard({ rombel, schedules, siswa, activeReportCard }: PageProps) {
+export default function SiswaDashboard({ rombel, schedules, siswa, activeReportCard, profile }: PageProps) {
+    const [isEditing, setIsEditing] = useState(false);
+    const [form, setForm] = useState({
+        nik: profile?.nik || '',
+        nisn: profile?.nisn || '',
+        tempat_lahir: profile?.tempat_lahir || '',
+        tanggal_lahir: profile?.tanggal_lahir || '',
+        jenis_kelamin: profile?.jenis_kelamin || '',
+        alamat: profile?.alamat || '',
+        asal_sekolah: profile?.asal_sekolah || '',
+        npsn_sekolah_asal: profile?.npsn_sekolah_asal || '',
+        tahun_lulus: profile?.tahun_lulus || '',
+        nama_orang_tua: profile?.nama_orang_tua || '',
+        pekerjaan_orang_tua: profile?.pekerjaan_orang_tua || '',
+        nomor_hp_orang_tua: profile?.nomor_hp_orang_tua || '',
+        email_orang_tua: profile?.email_orang_tua || '',
+    });
+
+    const handleProfileSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        router.put('/siswa/profile', form, {
+            onSuccess: () => setIsEditing(false),
+        });
+    };
+
+    const handleCancelEdit = () => {
+        setForm({
+            nik: profile?.nik || '',
+            nisn: profile?.nisn || '',
+            tempat_lahir: profile?.tempat_lahir || '',
+            tanggal_lahir: profile?.tanggal_lahir || '',
+            jenis_kelamin: profile?.jenis_kelamin || '',
+            alamat: profile?.alamat || '',
+            asal_sekolah: profile?.asal_sekolah || '',
+            npsn_sekolah_asal: profile?.npsn_sekolah_asal || '',
+            tahun_lulus: profile?.tahun_lulus || '',
+            nama_orang_tua: profile?.nama_orang_tua || '',
+            pekerjaan_orang_tua: profile?.pekerjaan_orang_tua || '',
+            nomor_hp_orang_tua: profile?.nomor_hp_orang_tua || '',
+            email_orang_tua: profile?.email_orang_tua || '',
+        });
+        setIsEditing(false);
+    };
+
     // Helper to group schedules by day
     const groupedSchedules = schedules.reduce((acc, schedule) => {
         if (!acc[schedule.day]) {
@@ -52,6 +118,8 @@ export default function SiswaDashboard({ rombel, schedules, siswa, activeReportC
     }, {} as Record<string, Schedule[]>);
 
     const daysOrder = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    const displayValue = (value: string | null | undefined) => value || '-';
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -77,6 +145,194 @@ export default function SiswaDashboard({ rombel, schedules, siswa, activeReportC
                     </div>
                 </div>
 
+                {/* Profil Saya Section */}
+                <div className="overflow-hidden rounded-3xl bg-white/80 backdrop-blur-xl shadow-2xl shadow-indigo-500/10 ring-1 ring-black/5">
+                    <div className="border-b bg-muted/20 px-6 py-4 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <UserCircle className="h-5 w-5 text-indigo-600" />
+                            <h3 className="font-bold text-lg">Profil Saya</h3>
+                        </div>
+                        {!isEditing ? (
+                            <Button onClick={() => setIsEditing(true)} variant="outline" size="sm">
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Edit
+                            </Button>
+                        ) : (
+                            <div className="flex gap-2">
+                                <Button onClick={handleCancelEdit} variant="outline" size="sm">
+                                    <X className="mr-2 h-4 w-4" />
+                                    Batal
+                                </Button>
+                                <Button type="submit" form="profile-form" size="sm">
+                                    <Save className="mr-2 h-4 w-4" />
+                                    Simpan
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+                    <div className="p-6">
+                        {!isEditing ? (
+                            <div className="space-y-6">
+                                <div className="grid gap-6 md:grid-cols-2">
+                                    <div className="space-y-4">
+                                        <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight">Identitas</h4>
+                                        <div className="space-y-3">
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">NIK</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.nik)}</span>
+                                            </div>
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">NISN</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.nisn)}</span>
+                                            </div>
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">Tempat Lahir</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.tempat_lahir)}</span>
+                                            </div>
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">Tanggal Lahir</span>
+                                                <span className="text-sm font-medium">
+                                                    {profile?.tanggal_lahir
+                                                        ? new Date(profile.tanggal_lahir).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+                                                        : '-'}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">Jenis Kelamin</span>
+                                                <span className="text-sm font-medium">
+                                                    {profile?.jenis_kelamin === 'L' ? 'Laki-laki' : profile?.jenis_kelamin === 'P' ? 'Perempuan' : '-'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="space-y-4">
+                                        <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight">Alamat & Asal</h4>
+                                        <div className="space-y-3">
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">Alamat</span>
+                                                <span className="text-sm font-medium text-right max-w-[200px]">{displayValue(profile?.alamat)}</span>
+                                            </div>
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">Asal Sekolah</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.asal_sekolah)}</span>
+                                            </div>
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">NPSN Asal</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.npsn_sekolah_asal)}</span>
+                                            </div>
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">Tahun Lulus</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.tahun_lulus)}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="pt-6 border-t">
+                                    <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight mb-4">Data Orang Tua</h4>
+                                    <div className="grid gap-6 md:grid-cols-2">
+                                        <div className="space-y-3">
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">Nama Orang Tua</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.nama_orang_tua)}</span>
+                                            </div>
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">Pekerjaan</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.pekerjaan_orang_tua)}</span>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-3">
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">No. HP / WhatsApp</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.nomor_hp_orang_tua)}</span>
+                                            </div>
+                                            <div className="flex justify-between py-2 border-b border-muted/50">
+                                                <span className="text-sm text-muted-foreground">Email</span>
+                                                <span className="text-sm font-medium">{displayValue(profile?.email_orang_tua)}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <form id="profile-form" onSubmit={handleProfileSubmit} className="space-y-6">
+                                <div className="space-y-4">
+                                    <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight">Identitas</h4>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <Label htmlFor="nik">NIK</Label>
+                                            <Input id="nik" value={form.nik} onChange={e => setForm({...form, nik: e.target.value})} placeholder="16 digit NIK" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="nisn">NISN</Label>
+                                            <Input id="nisn" value={form.nisn} onChange={e => setForm({...form, nisn: e.target.value})} placeholder="10 digit NISN" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="tempat_lahir">Tempat Lahir</Label>
+                                            <Input id="tempat_lahir" value={form.tempat_lahir} onChange={e => setForm({...form, tempat_lahir: e.target.value})} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="tanggal_lahir">Tanggal Lahir</Label>
+                                            <Input id="tanggal_lahir" type="date" value={form.tanggal_lahir} onChange={e => setForm({...form, tanggal_lahir: e.target.value})} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="jenis_kelamin">Jenis Kelamin</Label>
+                                            <Select value={form.jenis_kelamin} onValueChange={v => setForm({...form, jenis_kelamin: v})}>
+                                                <SelectTrigger className="w-full"><SelectValue placeholder="Pilih" /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="L">Laki-laki</SelectItem>
+                                                    <SelectItem value="P">Perempuan</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="space-y-4">
+                                    <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight">Alamat & Asal Sekolah</h4>
+                                    <div>
+                                        <Label htmlFor="alamat">Alamat</Label>
+                                        <Textarea id="alamat" value={form.alamat} onChange={e => setForm({...form, alamat: e.target.value})} />
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-4">
+                                        <div>
+                                            <Label htmlFor="asal_sekolah">Asal Sekolah</Label>
+                                            <Input id="asal_sekolah" value={form.asal_sekolah} onChange={e => setForm({...form, asal_sekolah: e.target.value})} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="npsn_sekolah_asal">NPSN Asal</Label>
+                                            <Input id="npsn_sekolah_asal" value={form.npsn_sekolah_asal} onChange={e => setForm({...form, npsn_sekolah_asal: e.target.value})} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="tahun_lulus">Tahun Lulus</Label>
+                                            <Input id="tahun_lulus" value={form.tahun_lulus} onChange={e => setForm({...form, tahun_lulus: e.target.value})} placeholder="2024" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="space-y-4">
+                                    <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight">Data Orang Tua / Wali</h4>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <Label htmlFor="nama_orang_tua">Nama Orang Tua</Label>
+                                            <Input id="nama_orang_tua" value={form.nama_orang_tua} onChange={e => setForm({...form, nama_orang_tua: e.target.value})} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="pekerjaan_orang_tua">Pekerjaan</Label>
+                                            <Input id="pekerjaan_orang_tua" value={form.pekerjaan_orang_tua} onChange={e => setForm({...form, pekerjaan_orang_tua: e.target.value})} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="nomor_hp_orang_tua">No. HP / WhatsApp</Label>
+                                            <Input id="nomor_hp_orang_tua" value={form.nomor_hp_orang_tua} onChange={e => setForm({...form, nomor_hp_orang_tua: e.target.value})} />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="email_orang_tua">Email</Label>
+                                            <Input id="email_orang_tua" type="email" value={form.email_orang_tua} onChange={e => setForm({...form, email_orang_tua: e.target.value})} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        )}
+                    </div>
+                </div>
+
                 {activeReportCard && (
                     <div className="overflow-hidden rounded-3xl bg-indigo-600 shadow-2xl shadow-indigo-600/20 text-white p-8 flex flex-col md:flex-row items-center justify-between gap-6">
                         <div className="flex items-center gap-6">
@@ -90,7 +346,7 @@ export default function SiswaDashboard({ rombel, schedules, siswa, activeReportC
                                 </p>
                             </div>
                         </div>
-                        <Link 
+                        <Link
                             href={`/siswa/report-cards?semester=${activeReportCard.semester}`}
                             className="px-10 py-4 bg-white text-indigo-600 rounded-2xl font-black text-lg shadow-xl shadow-black/10 hover:bg-slate-50 transition-all active:scale-95"
                         >
