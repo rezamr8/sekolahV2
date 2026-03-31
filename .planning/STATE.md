@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Profil & Data Siswa
-status: executing
-last_updated: "2026-03-30T08:18:00.000Z"
+status: phase-complete
+last_updated: "2026-03-31T00:00:00.000Z"
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -22,14 +22,15 @@ See: .planning/PROJECT.md (updated 2026-03-30)
 **Current focus:** Milestone v1.1 - Edit Profil Siswa
 **Active Context:**
 
-- Plan 01-01 (Siswa Profile Backend) complete. Next: 01-02 (Frontend).
-- Last session: Completed 01-01-PLAN.md
+- Plan 01-01 (Siswa Profile Backend) complete.
+- Plan 01-02 (Siswa Profile Frontend UI) complete.
+- Phase 01 complete!
 
 ## Current Position
 
-- Phase: 01-edit-profil-detail-siswa
-- Plan: 01 (complete), next: 02
-- Progress: [█████░░░░░] 50% (1/2 plans)
+- Phase: 01-edit-profil-detail-siswa (COMPLETE)
+- Plan: 02 (complete)
+- Progress: [██████████] 100% (2/2 plans)
 
 ## Decisions
 
@@ -37,3 +38,6 @@ See: .planning/PROJECT.md (updated 2026-03-30)
 2. updateOrCreate pattern handles both create and update for profiles
 3. Dedicated updateProfile method on SiswaController separates profile updates from NIS/name updates
 4. ProfileController in Siswa namespace for self-service profile updates
+5. Admin uses Dialog modal for profile editing (per D-04)
+6. Siswa uses inline edit toggle on dashboard (per D-05)
+7. Parent data reads from siswa.profile first, falls back to siswa.registration for backward compat
