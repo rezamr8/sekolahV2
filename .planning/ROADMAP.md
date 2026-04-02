@@ -36,8 +36,24 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1. Portal Siswa & Orang Tua | v1.0 | 1/1 | Complete | 2026-03-26 |
-| 2. KBM Absensi | v1.0 | 1/1 | Complete | 2026-03-26 |
+| 2. KBM Absensi | v1.0 | 2/2 | Complete   | 2026-03-31 |
 | 3. KBM Laporan Guru | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 4. Penilaian & Rapor | v1.0 | 2/2 | Complete | 2026-03-26 |
 | 5. PPDB Opsional | v1.0 | 3/3 | Complete | 2026-03-26 |
 | 1. Edit Profil Siswa | v1.1 | 0/2 | Planning | - |
+| 2. Kenaikan & Rolling Kelas | v1.1 | 0/0 | Planning | - |
+
+<details>
+<summary>🔄 v1.1 Fitur Tambahan & Lifecycle — PLANNING</summary>
+
+### Phase 2: Kenaikan dan Rolling Kelas Berimbang dengan Override
+
+**Goal:** Membangun fitur kenaikan kelas dengan komposisi gender yang seimbang dan kemampuan edit/draft/override.
+**Requirements**: Algoritma round-robin split per gender, Draft Placement UI, Manual Override UI (drag n drop / perbaikan manual).
+**Depends on:** Phase 1
+**Plans:** 0 plans
+
+Plans:
+- [x] 02-01-PLAN.md — Algoritma Kenaikan Kelas (Backend)
+- [x] 02-02-PLAN.md — Antarmuka Simulasi Draft & Override (Frontend)
+</details>

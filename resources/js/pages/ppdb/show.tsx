@@ -7,6 +7,7 @@ import {
     CheckCircle,
     XCircle,
     RotateCcw,
+    Pencil,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -69,6 +70,11 @@ export default function Show({ registration }: { registration: any }) {
                         Registration Details
                     </h1>
                     <div className="flex gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={`/admin/ppdb/${registration.id}/edit`}>
+                                <Pencil className="mr-2 h-4 w-4" /> Edit
+                            </Link>
+                        </Button>
                         <Button variant="outline" asChild>
                             <Link href="/admin/ppdb">Back to List</Link>
                         </Button>

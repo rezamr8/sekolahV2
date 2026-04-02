@@ -47,7 +47,7 @@ class ScheduleController extends Controller
             'rombels' => $rombels,
             'schedules' => $schedules,
             'subjects' => Subject::orderBy('name')->get(),
-            'gurus' => Guru::with('user')->where('is_active', true)->get(),
+            'gurus' => Guru::with(['user', 'subjects'])->where('is_active', true)->get(),
             'selectedRombelId' => $rombelId ? (int) $rombelId : null,
             'isOperator' => $isOperator,
             'filters' => $request->only(['rombel_id']),

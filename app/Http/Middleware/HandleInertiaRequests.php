@@ -43,6 +43,8 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user ? array_merge($user->toArray(), [
                     'roles' => $user->getRoleNames(),
+                    'is_impersonating' => $user->isImpersonated(),
+                    'is_wali_kelas' => $user->hasRole('Guru') && $user->guru ? $user->guru->rombels()->exists() : false,
                 ]) : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

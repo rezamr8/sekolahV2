@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { Calendar, Clock, Users, CheckCircle, BookOpen } from 'lucide-react';
+import { Calendar, Clock, Users, CheckCircle, BookOpen, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { index as jadwalIndex } from '@/routes/guru/jadwal';
 import { show as attendanceShow } from '@/routes/guru/jadwal/attendance';
@@ -39,27 +39,47 @@ export default function GuruJadwalIndex({ schedules, date, dayName }: any) {
                     </div>
                 </div>
 
-                <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200">
-                    <form className="flex items-center gap-4" method="get" action={jadwalIndex().url}>
-                        <div className="flex items-center gap-2">
-                            <label htmlFor="date" className="text-sm font-medium text-slate-700">Pilih Tanggal</label>
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-white p-6 rounded-2xl border border-dashed border-slate-300 shadow-inner">
+                    <div className="flex flex-col flex-1">
+                        <label htmlFor="date" className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-2">Pilih Hari Mengajar</label>
+                        <form className="flex items-center gap-3" method="get" action={jadwalIndex().url}>
                             <input 
                                 type="date" 
                                 id="date"
                                 name="date" 
                                 defaultValue={date}
-                                className="rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                className="rounded-xl border-slate-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5 bg-slate-50/50"
                             />
+                            <Button type="submit" variant="default" className="bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 rounded-xl px-6">
+                                Update
+                            </Button>
+                        </form>
+                    </div>
+
+                    <div className="flex items-center gap-3 border-t md:border-t-0 md:border-l border-slate-200 pt-6 md:pt-0 md:pl-6">
+                        <div className="hidden md:block text-right">
+                            <p className="text-xs font-bold text-slate-400 uppercase">Butuh Tampilan Penuh?</p>
+                            <p className="text-[10px] text-slate-400">Lihat jadwal seluruh kelas per minggu</p>
                         </div>
-                        <Button type="submit" variant="secondary">Ubah Tanggal</Button>
-                    </form>
+                        <Button variant="outline" className="rounded-xl border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold" asChild>
+                            <Link href="/admin/academic/jadwal">
+                                <CalendarDays className="w-4 h-4 mr-2" />
+                                Lihat Jadwal Mingguan
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 {schedules.length === 0 ? (
-                    <div className="rounded-3xl border-2 border-slate-200 bg-slate-50 p-10 text-center shadow-lg shadow-slate-200/50">
-                        <Calendar className="mx-auto h-16 w-16 text-slate-400 mb-4" />
-                        <h2 className="text-2xl font-bold text-slate-600">Tidak Ada Jadwal</h2>
-                        <p className="mt-2 text-slate-500">Anda tidak memiliki jadwal mengajar pada hari {dayName}.</p>
+                    <div className="rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-16 text-center shadow-inner">
+                        <div className="inline-flex items-center justify-center size-20 rounded-full bg-slate-100 mb-6 animate-pulse">
+                            <Calendar className="h-10 w-10 text-slate-400" />
+                        </div>
+                        <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Tidak Ada Jadwal Hari Ini</h2>
+                        <p className="mt-3 text-slate-500 text-lg max-w-sm mx-auto leading-relaxed">
+                            Anda tidak memiliki jadwal mengajar pada <span className="font-bold text-slate-700">{dayName}</span>. 
+                            Gunakan kalender di atas untuk melihat hari lainnya.
+                        </p>
                     </div>
                 ) : (
                     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

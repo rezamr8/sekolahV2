@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, Link } from '@inertiajs/react';
 import {
     GraduationCap,
     Upload,
@@ -16,6 +16,15 @@ import {
     Sparkles,
     Award,
     Calendar,
+    ChevronRight,
+    ClipboardCheck,
+    Briefcase,
+    Phone,
+    Mail,
+    Search,
+    MapPin,
+    CheckCircle2,
+    Shield
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import type { FormEventHandler } from 'react';
@@ -110,21 +119,18 @@ export default function Create() {
         };
 
         localStorage.setItem('ppdb_draft', JSON.stringify(draftData));
-
-        // Show success message
-        alert('Draft berhasil disimpan! Data akan tersimpan di browser Anda.');
+        alert('Draft berhasil disimpan secara lokal di browser Anda.');
     };
 
-    const steps: { id: Step; title: string; number: number }[] = [
-        { id: 'student', title: 'Data Diri', number: 1 },
-        { id: 'parent', title: 'Orang Tua/Wali', number: 2 },
-        { id: 'school', title: 'Riwayat Sekolah', number: 3 },
-        { id: 'documents', title: 'Unggah Dokumen', number: 4 },
-        { id: 'confirmation', title: 'Konfirmasi', number: 5 },
+    const steps: { id: Step; title: string; number: number; icon: React.ReactNode }[] = [
+        { id: 'student', title: 'Data Diri', number: 1, icon: <User className="size-5" /> },
+        { id: 'parent', title: 'Orang Tua', number: 2, icon: <Users className="size-5" /> },
+        { id: 'school', title: 'Pendidikan', number: 3, icon: <School className="size-5" /> },
+        { id: 'documents', title: 'Berkas', number: 4, icon: <FileText className="size-5" /> },
+        { id: 'confirmation', title: 'Review', number: 5, icon: <ClipboardCheck className="size-5" /> },
     ];
 
     const currentStepIndex = steps.findIndex((step) => step.id === currentStep);
-    const progressPercentage = (currentStepIndex / (steps.length - 1)) * 100;
 
     const handleFileChange = (field: string, file: File | null) => {
         setData(field as keyof typeof data, file);
@@ -144,9 +150,7 @@ export default function Create() {
             reader.readAsDataURL(file);
         } else {
             setFilePreviews((prev) => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { [field]: _, ...rest } = prev;
-
                 return rest;
             });
         }
@@ -157,1103 +161,493 @@ export default function Create() {
     };
 
     const handleNext = () => {
-        // Validate current step before proceeding
         if (currentStep === 'student') {
-            // Required fields for student step
-            const requiredFields = [
-                'name',
-                'tempat_lahir',
-                'tanggal_lahir',
-                'jenis_kelamin',
-                'nik',
-                'alamat',
-            ] as const;
-            const emptyField = requiredFields.find((field) => !data[field]);
-
-            if (emptyField) {
-                // Focus on the first empty field
-                const input = document.getElementById(emptyField);
-                if (input) {
-                    input.focus();
-                }
-                return;
-            }
+            const requiredFields = ['name', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'nik', 'alamat'] as const;
+            if (requiredFields.some(f => !data[f])) return alert('Harap lengkapi semua isian wajib pada Data Diri');
             setCurrentStep('parent');
         } else if (currentStep === 'parent') {
-            // Required fields for parent step
-            const requiredFields = [
-                'nama_orang_tua',
-                'telepon',
-            ] as const;
-            const emptyField = requiredFields.find((field) => !data[field]);
-
-            if (emptyField) {
-                const input = document.getElementById(emptyField);
-                if (input) {
-                    input.focus();
-                }
-                return;
-            }
+            const requiredFields = ['nama_orang_tua', 'telepon'] as const;
+            if (requiredFields.some(f => !data[f])) return alert('Harap lengkapi semua isian wajib pada Data Orang Tua');
             setCurrentStep('school');
         } else if (currentStep === 'school') {
-            // Required fields for school step
-            const requiredFields = [
-                'asal_sekolah',
-                'tahun_lulus',
-            ] as const;
-            const emptyField = requiredFields.find((field) => !data[field]);
-
-            if (emptyField) {
-                const input = document.getElementById(emptyField);
-                if (input) {
-                    input.focus();
-                }
-                return;
-            }
+            const requiredFields = ['asal_sekolah', 'tahun_lulus'] as const;
+            if (requiredFields.some(f => !data[f])) return alert('Harap lengkapi semua isian wajib pada Riwayat Sekolah');
             setCurrentStep('documents');
         } else if (currentStep === 'documents') {
-            // Check if all required documents are uploaded
-            const requiredDocs = [
-                'ijazah',
-                'skhun',
-                'kartu_keluarga',
-                'akta_kelahiran',
-                'foto',
-            ] as const;
-            const missingDoc = requiredDocs.find((doc) => !data[doc]);
-
-            if (missingDoc) {
-                alert(
-                    'Mohon unggah semua dokumen yang diperlukan sebelum melanjutkan.',
-                );
-                return;
-            }
             setCurrentStep('confirmation');
         }
     };
 
     const handlePrevious = () => {
-        if (currentStep === 'parent') {
-            setCurrentStep('student');
-        } else if (currentStep === 'school') {
-            setCurrentStep('parent');
-        } else if (currentStep === 'documents') {
-            setCurrentStep('school');
-        } else if (currentStep === 'confirmation') {
-            setCurrentStep('documents');
-        }
+        const stepMap: Record<string, Step> = {
+            parent: 'student',
+            school: 'parent',
+            documents: 'school',
+            confirmation: 'documents',
+        };
+        if (stepMap[currentStep]) setCurrentStep(stepMap[currentStep]);
     };
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         post('/ppdb/register', {
             onSuccess: () => {
-                // Clear draft after successful submission
                 localStorage.removeItem('ppdb_draft');
             },
-            onError: () => {
-                console.log('Error submitting form');
+            onError: (errs) => {
+                console.log('Error', errs);
+                alert("Mohon periksa kembali isian Anda. Ada beberapa kesalahan input.");
             },
         });
     };
 
-    const renderStudentStep = () => (
-        <div className="space-y-6">
-            <div className="col-span-full space-y-2">
-                <Label
-                    htmlFor="name"
-                    className="text-base font-bold text-slate-700"
-                >
-                    Nama Lengkap Sesuai Akta
-                    <span className="ml-1 text-red-500">*</span>
-                </Label>
-                <input
-                    id="name"
-                    type="text"
-                    value={data.name}
-                    onChange={(e) => setData('name', e.target.value)}
-                    placeholder="Masukkan nama lengkap siswa sesuai akta kelahiran"
-                    required
-                    autoFocus
-                    className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/20"
-                />
-                <InputError message={errors.name} />
-            </div>
+    return (
+        <div className="min-h-screen bg-[#F8FAFC] font-['Lexend',sans-serif] text-[#1E293B]">
+            <Head title="Pendaftaran Peserta Didik Baru (PPDB) | SekolahV2">
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+                <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet" />
+            </Head>
 
-            <div className="grid gap-6 md:grid-cols-2">
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="tempat_lahir"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        Tempat Lahir
-                        <span className="ml-1 text-red-500">*</span>
-                    </Label>
-                    <input
-                        id="tempat_lahir"
-                        type="text"
-                        value={data.tempat_lahir}
-                        onChange={(e) =>
-                            setData('tempat_lahir', e.target.value)
-                        }
-                        placeholder="Kota kelahiran"
-                        required
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/20"
-                    />
-                    <InputError message={errors.tempat_lahir} />
-                </div>
+            {/* Premium Progress Header */}
+            <div className="sticky top-0 z-[100] w-full border-b border-slate-200/60 bg-white/90 backdrop-blur-xl">
+                <div className="mx-auto max-w-7xl px-6 py-3 flex items-center justify-between gap-6">
+                    <Link href="/" className="flex items-center gap-2 group shrink-0">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg transition-transform group-hover:rotate-6">
+                            <School className="h-4 w-4" />
+                        </div>
+                        <span className="hidden sm:inline text-xs font-[900] uppercase tracking-tighter text-slate-950">SEKOLAH<span className="text-blue-600">V2</span></span>
+                    </Link>
 
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="tanggal_lahir"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        Tanggal Lahir
-                        <span className="ml-1 text-red-500">*</span>
-                    </Label>
-                    <div className="relative" onClick={() => {
-                        const input = document.getElementById('tanggal_lahir') as HTMLInputElement;
-                        if (input) {
-                            input.showPicker();
-                        }
-                    }}>
-                        <input
-                            id="tanggal_lahir"
-                            type="date"
-                            value={data.tanggal_lahir}
-                            onChange={(e) =>
-                                setData('tanggal_lahir', e.target.value)
-                            }
-                            required
-                            className="w-full cursor-pointer rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 pr-14 text-base text-slate-900 shadow-sm transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/20"
-                        />
-                        <Calendar className="absolute right-4 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-400 pointer-events-none cursor-pointer" />
+                    <nav className="flex items-center gap-1.5 sm:gap-3 overflow-x-auto no-scrollbar py-1">
+                        {steps.map((s, idx) => {
+                            const isCompleted = idx < currentStepIndex;
+                            const isActive = s.id === currentStep;
+                            return (
+                                <div key={s.id} className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                                    <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-300 ${isActive ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/10 scale-105' : isCompleted ? 'bg-green-50 text-green-600' : 'text-slate-400'}`}>
+                                        <div className={`flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-black ${isActive ? 'bg-white text-blue-600' : isCompleted ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-400'}`}>
+                                            {isCompleted ? <CheckCircle2 className="h-3 w-3" /> : s.number}
+                                        </div>
+                                        <span className="text-[9px] font-[900] uppercase tracking-[0.1em]">{s.title}</span>
+                                    </div>
+                                    {idx < steps.length - 1 && <ChevronRight className="h-3 w-3 text-slate-200" />}
+                                </div>
+                            );
+                        })}
+                    </nav>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                        <button onClick={saveDraft} className="flex items-center gap-2 px-3 py-1.5 text-[9px] font-black text-slate-400 hover:text-slate-900 transition-colors uppercase tracking-widest whitespace-nowrap">
+                            <Save className="size-3.5" />
+                            <span className="hidden lg:inline">Draft</span>
+                        </button>
                     </div>
-                    <InputError message={errors.tanggal_lahir} />
-                </div>
-
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="jenis_kelamin"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        Jenis Kelamin
-                        <span className="ml-1 text-red-500">*</span>
-                    </Label>
-                    <select
-                        id="jenis_kelamin"
-                        value={data.jenis_kelamin}
-                        onChange={(e) =>
-                            setData('jenis_kelamin', e.target.value)
-                        }
-                        required
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/20"
-                    >
-                        <option value="">Pilih Jenis Kelamin</option>
-                        <option value="L">Laki-laki</option>
-                        <option value="P">Perempuan</option>
-                    </select>
-                    <InputError message={errors.jenis_kelamin} />
-                </div>
-
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="nik"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        NIK
-                        <span className="ml-1 text-red-500">*</span>
-                    </Label>
-                    <input
-                        id="nik"
-                        type="text"
-                        value={data.nik}
-                        onChange={(e) => setData('nik', e.target.value)}
-                        placeholder="16 digit nomor NIK"
-                        maxLength={16}
-                        required
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/20"
-                    />
-                    <InputError message={errors.nik} />
-                </div>
-
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="nisn"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        NISN
-                    </Label>
-                    <input
-                        id="nisn"
-                        type="text"
-                        value={data.nisn}
-                        onChange={(e) => setData('nisn', e.target.value)}
-                        placeholder="10 digit nomor NISN"
-                        maxLength={10}
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/20"
-                    />
-                    <InputError message={errors.nisn} />
                 </div>
             </div>
 
-            <div className="col-span-full space-y-2">
-                <Label
-                    htmlFor="alamat"
-                    className="text-base font-bold text-slate-700"
-                >
-                    Alamat Tempat Tinggal
-                    <span className="ml-1 text-red-500">*</span>
-                </Label>
+            <main className="mx-auto max-w-5xl px-6 py-12 lg:py-16">
+                <div className="grid lg:grid-cols-12 gap-12 items-start">
+                    
+                    {/* Form Side */}
+                    <div className="lg:col-span-8">
+                        <div className="mb-12">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="h-px w-8 bg-blue-600"></div>
+                                <span className="text-[9px] font-[900] text-blue-600 uppercase tracking-[0.4em]">PPDB 2026/2027</span>
+                            </div>
+                            <h1 className="text-4xl lg:text-5xl font-[950] tracking-[-0.04em] text-slate-950 uppercase leading-[0.9] mb-3">
+                                {steps[currentStepIndex].title} <span className="text-slate-300 italic font-medium">REGISTRASI</span>
+                            </h1>
+                            <p className="text-sm lg:text-base font-medium text-slate-400 max-w-md">
+                                Pastikan data yang Anda masukkan akurat sesuai dengan dokumen identitas resmi yang berlaku.
+                            </p>
+                        </div>
+
+                        <form onSubmit={submit} className="bg-white rounded-[3rem] border border-slate-200/60 p-10 lg:p-14 shadow-2xl shadow-slate-200/40">
+                            {currentStep === 'student' && <StudentForm data={data} setData={setData} errors={errors} />}
+                            {currentStep === 'parent' && <ParentForm data={data} setData={setData} errors={errors} />}
+                            {currentStep === 'school' && <SchoolForm data={data} setData={setData} errors={errors} />}
+                            {currentStep === 'documents' && <DocumentsForm data={data} handleFileChange={handleFileChange} removeFile={removeFile} filePreviews={filePreviews} errors={errors} />}
+                            {currentStep === 'confirmation' && <ConfirmationReview data={data} filePreviews={filePreviews} />}
+
+                            <div className="mt-16 flex items-center justify-between pt-10 border-t border-slate-100">
+                                {currentStep !== 'student' ? (
+                                    <button
+                                        type="button"
+                                        onClick={handlePrevious}
+                                        className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.4em] text-slate-400 hover:text-slate-950 transition-colors group"
+                                    >
+                                        <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-2" />
+                                        KEMBALI
+                                    </button>
+                                ) : <div />}
+
+                                {currentStep === 'confirmation' ? (
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="relative group overflow-hidden flex items-center gap-4 bg-orange-500 px-12 py-6 rounded-full text-sm font-[950] text-white tracking-[0.2em] shadow-2xl shadow-orange-500/30 hover:bg-orange-600 transition-all active:scale-95 disabled:opacity-50"
+                                    >
+                                        {processing ? (
+                                            <span className="flex items-center gap-2"><Clock className="animate-spin size-4" /> MENGIRIM...</span>
+                                        ) : (
+                                            <>
+                                                SUBMIT PENDAFTARAN
+                                                <Send className="size-4" />
+                                            </>
+                                        )}
+                                    </button>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={handleNext}
+                                        className="flex items-center gap-4 bg-slate-950 px-10 py-5 rounded-full text-[11px] font-black text-white tracking-[0.3em] shadow-2xl shadow-slate-950/20 hover:bg-black transition-all active:scale-95 group"
+                                    >
+                                        LANJUTKAN
+                                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-2" />
+                                    </button>
+                                )}
+                            </div>
+                        </form>
+                    </div>
+
+                    {/* Sidebar Info */}
+                    <div className="lg:col-span-4 lg:sticky lg:top-36 space-y-8">
+                        <div className="bg-slate-950 rounded-[2.5rem] p-10 text-white shadow-2xl shadow-slate-900/30">
+                            <Info className="size-10 text-blue-500 mb-8" />
+                            <h3 className="text-xl font-[900] tracking-tighter uppercase mb-4">Informasi Penting</h3>
+                            <div className="space-y-6">
+                                <InfoItem text="Siapkan NIK dan NISN siswa untuk validasi data." />
+                                <InfoItem text="Pastikan foto & berkas dalam format JPG/PNG/PDF (Maks 5MB)." />
+                                <InfoItem text="Seluruh proses pendaftaran ini gratis tanpa dipungut biaya." />
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-[2.5rem] border border-slate-200/60 p-10 shadow-xl shadow-slate-200/10">
+                            <Shield className="size-10 text-orange-500 mb-8" />
+                            <h3 className="text-xl font-[900] tracking-tighter uppercase mb-4 text-slate-950">Butuh Bantuan?</h3>
+                            <p className="text-sm font-medium text-slate-500 leading-relaxed mb-8">Informasi lebih lanjut hubungi Helpdesk kami:</p>
+                            <div className="space-y-4">
+                                <HelpLink icon={<Phone className="size-4" />} text="+62 22 1234 5678" />
+                                <HelpLink icon={<Mail className="size-4" />} text="ppdb@sekolahv2.sch.id" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    );
+}
+
+{/* Refined Form Parts */}
+
+function StudentForm({ data, setData, errors }: any) {
+    return (
+        <div className="space-y-12">
+            <PremiumInput
+                id="name"
+                label="Nama Lengkap Sesuai Akta"
+                icon={<User className="size-5" />}
+                placeholder="Masukkan nama lengkap pendaftar"
+                value={data.name}
+                error={errors.name}
+                onChange={(e: any) => setData('name', e.target.value)}
+                required
+            />
+            <div className="grid md:grid-cols-2 gap-10">
+                <PremiumInput
+                    id="nik"
+                    label="Nomor Induk Kependudukan (NIK)"
+                    icon={<Shield className="size-5" />}
+                    placeholder="16 Digit NIK"
+                    maxLength={16}
+                    value={data.nik}
+                    error={errors.nik}
+                    onChange={(e: any) => setData('nik', e.target.value)}
+                    required
+                />
+                <PremiumInput
+                    id="nisn"
+                    label="NISN (Opsional)"
+                    icon={<GraduationCap className="size-5" />}
+                    placeholder="10 Digit NISN"
+                    maxLength={10}
+                    value={data.nisn}
+                    error={errors.nisn}
+                    onChange={(e: any) => setData('nisn', e.target.value)}
+                />
+            </div>
+            <div className="grid md:grid-cols-2 gap-10">
+                <PremiumInput
+                    id="tempat_lahir"
+                    label="Tempat Lahir"
+                    icon={<MapPin className="size-5" />}
+                    placeholder="Kota kelahiran"
+                    value={data.tempat_lahir}
+                    error={errors.tempat_lahir}
+                    onChange={(e: any) => setData('tempat_lahir', e.target.value)}
+                    required
+                />
+                <PremiumInput
+                    id="tanggal_lahir"
+                    label="Tanggal Lahir"
+                    icon={<Calendar className="size-5" />}
+                    type="date"
+                    value={data.tanggal_lahir}
+                    error={errors.tanggal_lahir}
+                    onChange={(e: any) => setData('tanggal_lahir', e.target.value)}
+                    required
+                />
+            </div>
+            <div className="space-y-4">
+                <Label className="text-[11px] font-[950] text-slate-400 uppercase tracking-[0.3em]">Jenis Kelamin</Label>
+                <div className="grid grid-cols-2 gap-4">
+                    <button type="button" onClick={() => setData('jenis_kelamin', 'L')} className={`p-6 rounded-3xl border-2 transition-all font-black text-xs tracking-widest ${data.jenis_kelamin === 'L' ? 'bg-blue-600 border-blue-600 text-white shadow-xl shadow-blue-600/20' : 'bg-slate-50 border-slate-100 text-slate-500 hover:border-blue-200'}`}>LAKI-LAKI</button>
+                    <button type="button" onClick={() => setData('jenis_kelamin', 'P')} className={`p-6 rounded-3xl border-2 transition-all font-black text-xs tracking-widest ${data.jenis_kelamin === 'P' ? 'bg-blue-600 border-blue-600 text-white shadow-xl shadow-blue-600/20' : 'bg-slate-50 border-slate-100 text-slate-500 hover:border-blue-200'}`}>PEREMPUAN</button>
+                </div>
+                <InputError message={errors.jenis_kelamin} />
+            </div>
+            <div className="space-y-4">
+                <Label htmlFor="alamat" className="text-[11px] font-[950] text-slate-400 uppercase tracking-[0.3em]">Alamat Lengkap</Label>
                 <textarea
                     id="alamat"
                     value={data.alamat}
                     onChange={(e) => setData('alamat', e.target.value)}
-                    placeholder="Nama jalan, RT/RW, Kota, Provinsi, Kode Pos"
-                    required
-                    rows={4}
-                    className="w-full resize-none rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/20"
+                    className="w-full min-h-[160px] p-8 rounded-[2rem] bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all font-medium text-slate-900 outline-none"
+                    placeholder="Nama jalan, RT/RW, Kota, Kode Pos..."
                 />
                 <InputError message={errors.alamat} />
             </div>
         </div>
     );
+}
 
-    const renderParentStep = () => (
-        <div className="space-y-6">
-            <div className="grid gap-6 md:grid-cols-2">
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="nama_orang_tua"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        Nama Orang Tua/Wali
-                        <span className="ml-1 text-red-500">*</span>
-                    </Label>
-                    <input
-                        id="nama_orang_tua"
-                        type="text"
-                        value={data.nama_orang_tua}
-                        onChange={(e) =>
-                            setData('nama_orang_tua', e.target.value)
-                        }
-                        placeholder="Nama lengkap orang tua atau wali hukum"
-                        required
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/20"
-                    />
-                    <InputError message={errors.nama_orang_tua} />
-                </div>
-
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="pekerjaan_orang_tua"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        Pekerjaan
-                    </Label>
-                    <input
-                        id="pekerjaan_orang_tua"
-                        type="text"
-                        value={data.pekerjaan_orang_tua}
-                        onChange={(e) =>
-                            setData('pekerjaan_orang_tua', e.target.value)
-                        }
-                        placeholder="Misalnya: Guru, PNS, Wiraswasta"
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/20"
-                    />
-                    <InputError message={errors.pekerjaan_orang_tua} />
-                </div>
-
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="telepon"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        Nomor Telepon/WhatsApp
-                        <span className="ml-1 text-red-500">*</span>
-                    </Label>
-                    <input
-                        id="telepon"
-                        type="tel"
-                        value={data.telepon}
-                        onChange={(e) => setData('telepon', e.target.value)}
-                        placeholder="0812-3456-7890"
-                        required
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/20"
-                    />
-                    <InputError message={errors.telepon} />
-                </div>
-
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="nomor_hp_orang_tua"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        Nomor HP Alternatif
-                    </Label>
-                    <input
-                        id="nomor_hp_orang_tua"
-                        type="tel"
-                        value={data.nomor_hp_orang_tua}
-                        onChange={(e) =>
-                            setData('nomor_hp_orang_tua', e.target.value)
-                        }
-                        placeholder="0812-3456-7890"
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/20"
-                    />
-                    <InputError message={errors.nomor_hp_orang_tua} />
-                </div>
-
-                <div className="col-span-full space-y-2">
-                    <Label
-                        htmlFor="email_orang_tua"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        Alamat Email
-                    </Label>
-                    <input
-                        id="email_orang_tua"
-                        type="email"
-                        value={data.email_orang_tua}
-                        onChange={(e) =>
-                            setData('email_orang_tua', e.target.value)
-                        }
-                        placeholder="contoh@email.com"
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-500/20"
-                    />
-                    <InputError message={errors.email_orang_tua} />
-                </div>
-            </div>
-        </div>
-    );
-
-    const renderSchoolStep = () => (
-        <div className="space-y-6">
-            <div className="col-span-full space-y-2">
-                <Label
-                    htmlFor="asal_sekolah"
-                    className="text-base font-bold text-slate-700"
-                >
-                    Nama Sekolah Asal
-                    <span className="ml-1 text-red-500">*</span>
-                </Label>
-                <input
-                    id="asal_sekolah"
-                    type="text"
-                    value={data.asal_sekolah}
-                    onChange={(e) => setData('asal_sekolah', e.target.value)}
-                    placeholder="Masukkan nama lengkap sekolah asal"
+function ParentForm({ data, setData, errors }: any) {
+    return (
+        <div className="space-y-12">
+            <PremiumInput
+                id="nama_orang_tua"
+                label="Nama Orang Tua / Wali"
+                icon={<User className="size-5" />}
+                placeholder="Nama Lengkap Ayah/Ibu/Wali"
+                value={data.nama_orang_tua}
+                error={errors.nama_orang_tua}
+                onChange={(e: any) => setData('nama_orang_tua', e.target.value)}
+                required
+            />
+            <div className="grid md:grid-cols-2 gap-10">
+                <PremiumInput
+                    id="telepon"
+                    label="Nomor WhatsApp"
+                    icon={<Phone className="size-5" />}
+                    placeholder="0812..."
+                    value={data.telepon}
+                    error={errors.telepon}
+                    onChange={(e: any) => setData('telepon', e.target.value)}
                     required
-                    className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-pink-500 focus:bg-white focus:ring-4 focus:ring-pink-500/20"
                 />
-                <InputError message={errors.asal_sekolah} />
+                <PremiumInput
+                    id="pekerjaan_orang_tua"
+                    label="Pekerjaan"
+                    icon={<Briefcase className="size-5" />}
+                    placeholder="PNS, Wiraswasta, dll"
+                    value={data.pekerjaan_orang_tua}
+                    error={errors.pekerjaan_orang_tua}
+                    onChange={(e: any) => setData('pekerjaan_orang_tua', e.target.value)}
+                />
             </div>
+            <PremiumInput
+                id="email_orang_tua"
+                label="Email (Opsional)"
+                icon={<Mail className="size-5" />}
+                placeholder="orangtua@email.com"
+                type="email"
+                value={data.email_orang_tua}
+                error={errors.email_orang_tua}
+                onChange={(e: any) => setData('email_orang_tua', e.target.value)}
+            />
+        </div>
+    );
+}
 
-            <div className="grid gap-6 md:grid-cols-2">
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="npsn_sekolah_asal"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        NPSN Sekolah Asal
-                    </Label>
-                    <input
-                        id="npsn_sekolah_asal"
-                        type="text"
-                        value={data.npsn_sekolah_asal}
-                        onChange={(e) =>
-                            setData('npsn_sekolah_asal', e.target.value)
-                        }
-                        placeholder="8 digit kode NPSN"
-                        maxLength={8}
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-pink-500 focus:bg-white focus:ring-4 focus:ring-pink-500/20"
-                    />
-                    <InputError message={errors.npsn_sekolah_asal} />
-                </div>
-
-                <div className="space-y-2">
-                    <Label
-                        htmlFor="tahun_lulus"
-                        className="text-base font-bold text-slate-700"
-                    >
-                        Tahun Lulus
-                        <span className="ml-1 text-red-500">*</span>
-                    </Label>
-                    <input
-                        id="tahun_lulus"
-                        type="number"
-                        value={data.tahun_lulus}
-                        onChange={(e) => setData('tahun_lulus', e.target.value)}
-                        placeholder="2024"
-                        min={2000}
-                        max={new Date().getFullYear() + 1}
-                        required
-                        className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/50 px-5 py-4 text-base text-slate-900 shadow-sm transition-all focus:border-pink-500 focus:bg-white focus:ring-4 focus:ring-pink-500/20"
-                    />
-                    <InputError message={errors.tahun_lulus} />
-                </div>
+function SchoolForm({ data, setData, errors }: any) {
+    return (
+        <div className="space-y-12">
+            <PremiumInput
+                id="asal_sekolah"
+                label="Sekolah Asal"
+                icon={<School className="size-5" />}
+                placeholder="Nama SD / MI Asal"
+                value={data.asal_sekolah}
+                error={errors.asal_sekolah}
+                onChange={(e: any) => setData('asal_sekolah', e.target.value)}
+                required
+            />
+            <div className="grid md:grid-cols-2 gap-10">
+                <PremiumInput
+                    id="npsn_sekolah_asal"
+                    label="NPSN Sekolah Asal"
+                    icon={<Info className="size-5" />}
+                    placeholder="8 Digit NPSN"
+                    maxLength={8}
+                    value={data.npsn_sekolah_asal}
+                    error={errors.npsn_sekolah_asal}
+                    onChange={(e: any) => setData('npsn_sekolah_asal', e.target.value)}
+                />
+                <PremiumInput
+                    id="tahun_lulus"
+                    label="Tahun Lulus"
+                    icon={<Calendar className="size-5" />}
+                    type="number"
+                    placeholder="2026"
+                    value={data.tahun_lulus}
+                    error={errors.tahun_lulus}
+                    onChange={(e: any) => setData('tahun_lulus', e.target.value)}
+                    required
+                />
             </div>
         </div>
     );
+}
 
-    const renderDocumentsStep = () => (
-        <div className="space-y-8">
-            <div className="flex items-center gap-3 rounded-xl border-2 border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-4 shadow-sm">
-                <div className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg shadow-orange-500/30">
-                    <Info className="h-5 w-5 text-white" />
-                </div>
-                <p className="text-sm font-semibold leading-relaxed text-orange-900">
-                    Format yang diterima: PDF, JPG, PNG (Maks 5MB per file)
-                </p>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2">
-                {[
-                    {
-                        field: 'akta_kelahiran',
-                        label: 'Akta Kelahiran',
-                        icon: '📄',
-                        accept: '.pdf,.jpg,.jpeg,.png',
-                    },
-                    {
-                        field: 'ijazah',
-                        label: 'Ijazah SD/MI',
-                        icon: '🎓',
-                        accept: '.pdf,.jpg,.jpeg,.png',
-                    },
-                    {
-                        field: 'skhun',
-                        label: 'SKHUN',
-                        icon: '📜',
-                        accept: '.pdf,.jpg,.jpeg,.png',
-                        tooltip: 'Surat Keterangan Hasil Ujian Nasional',
-                    },
-                    {
-                        field: 'kartu_keluarga',
-                        label: 'Kartu Keluarga',
-                        icon: '👨‍👩‍👧‍👦',
-                        accept: '.pdf,.jpg,.jpeg,.png',
-                    },
-                ].map(({ field, label, icon, accept, tooltip }) => (
-                    <div
-                        key={field}
-                        className="group relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-slate-50 to-white p-5 shadow-sm transition-all hover:border-orange-400 hover:shadow-lg hover:shadow-orange-500/10"
-                    >
-                        <div className="mb-4 flex items-center gap-3">
-                            <span className="text-3xl">{icon}</span>
-                            <div className="flex items-center gap-2">
-                                <p className="text-base font-bold text-slate-700">
-                                    {label}
-                                    <span className="ml-1 text-red-500">*</span>
-                                </p>
-                                {tooltip && (
-                                    <div className="group/tooltip relative">
-                                        <Info className="h-4 w-4 text-slate-400 cursor-help transition-colors group-hover/tooltip:text-indigo-500" />
-                                        <div className="absolute left-full top-1/2 z-10 ml-2 hidden -translate-y-1/2 group-hover/tooltip:block">
-                                            <div className="w-48 rounded-lg bg-slate-900 px-3 py-2 text-xs text-white shadow-lg">
-                                                {tooltip}
-                                                <div className="absolute right-full top-1/2 -translate-y-1/2 border-8 border-transparent border-r-slate-900" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        {filePreviews[field] ? (
-                            <div className="relative flex items-center gap-3 rounded-xl border-2 border-green-300 bg-gradient-to-r from-green-50 to-emerald-50 p-4 shadow-sm">
-                                <div className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-emerald-500 shadow-lg shadow-green-500/30">
-                                    <CheckCircle className="h-5 w-5 text-white" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-bold text-slate-900">
-                                        {filePreviews[field].name}
-                                    </p>
-                                    <p className="text-xs font-semibold text-slate-500">
-                                        {(
-                                            filePreviews[field].file.size / 1024
-                                        ).toFixed(2)}{' '}
-                                        KB
-                                    </p>
-                                </div>
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => removeFile(field)}
-                                    className="h-9 w-9 rounded-full bg-white/50 p-0 shadow-sm transition-all hover:bg-red-100 hover:text-red-600 hover:shadow-md"
-                                >
-                                    <X className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        ) : (
-                            <div>
-                                <input
-                                    id={field}
-                                    type="file"
-                                    accept={accept}
-                                    onChange={(e) =>
-                                        handleFileChange(
-                                            field,
-                                            e.target.files?.[0] || null,
-                                        )
-                                    }
-                                    className="hidden"
-                                />
-                                <label
-                                    htmlFor={field}
-                                    className="group/upload flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white px-4 py-8 text-slate-500 transition-all hover:border-orange-500 hover:bg-gradient-to-br hover:from-orange-50 hover:to-white"
-                                >
-                                    <div className="flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-orange-100 to-amber-100 shadow-sm transition-all group-hover/upload:scale-110 group-hover/upload:shadow-md">
-                                        <Upload className="h-7 w-7 text-orange-600" />
-                                    </div>
-                                    <span className="text-center text-sm font-semibold leading-relaxed text-slate-600 transition-colors group-hover/upload:text-orange-700">
-                                        Seret & lepas file atau{' '}
-                                        <span className="text-orange-600 underline decoration-orange-600/50 underline-offset-2">
-                                            telusuri
-                                        </span>
-                                    </span>
-                                    <span className="text-xs text-slate-400">
-                                        PDF, JPG, PNG (max 5MB)
-                                    </span>
-                                </label>
-                            </div>
-                        )}
-                        <InputError
-                            message={errors[field as keyof typeof errors]}
-                        />
-                    </div>
-                ))}
-
-                {/* Photo Upload Section */}
-                <div className="group relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-slate-50 to-white p-5 shadow-sm transition-all hover:border-orange-400 hover:shadow-lg hover:shadow-orange-500/10">
-                    <div className="mb-4 flex items-center gap-3">
-                        <span className="text-3xl">📸</span>
-                        <p className="text-base font-bold text-slate-700">
-                            Pas Foto 3x4
-                            <span className="ml-1 text-red-500">*</span>
-                        </p>
-                    </div>
-
-                    {filePreviews.foto ? (
-                        <div className="group/foto relative mx-auto w-fit">
-                            <img
-                                src={filePreviews.foto.preview}
-                                alt="Preview Foto"
-                                className="h-48 w-40 rounded-xl border-2 border-green-300 object-cover shadow-lg shadow-green-500/20 transition-all group-hover/foto:scale-105"
-                            />
-                            <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/60 opacity-0 transition-opacity group-hover/foto:opacity-100">
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => removeFile('foto')}
-                                    className="h-10 w-10 rounded-full bg-white/20 p-0 text-white backdrop-blur-sm transition-all hover:bg-white/30 hover:scale-110"
-                                >
-                                    <X className="h-5 w-5" />
-                                </Button>
-                            </div>
-                        </div>
-                    ) : (
-                        <div>
-                            <input
-                                id="foto"
-                                type="file"
-                                accept=".jpg,.jpeg,.png"
-                                onChange={(e) =>
-                                    handleFileChange(
-                                        'foto',
-                                        e.target.files?.[0] || null,
-                                    )
-                                }
-                                className="hidden"
-                            />
-                            <label
-                                htmlFor="foto"
-                                className="group/upload flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white px-4 py-10 text-slate-500 transition-all hover:border-orange-500 hover:bg-gradient-to-br hover:from-orange-50 hover:to-white"
-                            >
-                                <div className="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-orange-100 to-amber-100 shadow-sm transition-all group-hover/upload:scale-110 group-hover/upload:shadow-md">
-                                    <Upload className="h-8 w-8 text-orange-600" />
-                                </div>
-                                <span className="text-center text-sm font-semibold leading-relaxed text-slate-600 transition-colors group-hover/upload:text-orange-700">
-                                    Seret & lepas foto atau{' '}
-                                    <span className="text-orange-600 underline decoration-orange-600/50 underline-offset-2">
-                                        telusuri
-                                    </span>
-                                </span>
-                                <span className="text-xs text-slate-400">
-                                    JPG, PNG (max 5MB) - Ukuran 3x4
-                                </span>
-                            </label>
-                        </div>
-                    )}
-                    <InputError message={errors.foto} />
-                </div>
-            </div>
-        </div>
-    );
-
-    const renderConfirmationStep = () => (
-        <div className="space-y-6">
-            <div className="overflow-hidden rounded-2xl border-2 border-gradient-to-r from-green-200 to-emerald-200 bg-gradient-to-r from-green-50 to-emerald-50 p-6 shadow-lg shadow-green-500/10">
-                <div className="flex gap-4">
-                    <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-500 to-emerald-500 shadow-lg shadow-green-500/30">
-                        <Info className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                        <h4 className="mb-2 text-lg font-bold text-green-900">
-                            Pernyataan Kebenaran Data
-                        </h4>
-                        <p className="text-sm leading-relaxed text-green-800">
-                            Dengan menekan tombol kirim, Anda menyatakan bahwa
-                            semua data yang diberikan adalah benar dan sah
-                            sesuai dengan dokumen asli yang dimiliki. Data palsu
-                            dapat menyebabkan pembatalan penerimaan.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div className="overflow-hidden rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-white to-slate-50 p-8 shadow-xl">
-                <div className="mb-6 flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 shadow-lg shadow-indigo-500/30">
-                        <Award className="h-6 w-6 text-white" />
-                    </div>
-                    <h4 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                        Ringkasan Pendaftaran
-                    </h4>
-                </div>
-
-                <div className="grid grid-cols-1 gap-5 rounded-xl bg-white/50 p-6 backdrop-blur-sm">
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">
-                            Nama Lengkap:
-                        </div>
-                        <div className="text-right font-bold text-slate-900">
-                            {data.name || '-'}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">NIK:</div>
-                        <div className="text-right font-mono font-bold text-slate-900">
-                            {data.nik || '-'}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">
-                            Tempat, Tanggal Lahir:
-                        </div>
-                        <div className="text-right font-bold text-slate-900">
-                            {data.tempat_lahir || '-'}, {data.tanggal_lahir || '-'}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">Jenis Kelamin:</div>
-                        <div className="text-right font-bold text-slate-900">
-                            {data.jenis_kelamin === 'L'
-                                ? 'Laki-laki'
-                                : data.jenis_kelamin === 'P'
-                                  ? 'Perempuan'
-                                  : '-'}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">
-                            NISN:
-                        </div>
-                        <div className="text-right font-mono font-bold text-slate-900">
-                            {data.nisn || '-'}
-                        </div>
-                    </div>
-
-                    <div className="col-span-full my-4 border-t border-slate-200" />
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">
-                            Sekolah Asal:
-                        </div>
-                        <div className="text-right font-bold text-slate-900">
-                            {data.asal_sekolah || '-'}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">
-                            Tahun Lulus:
-                        </div>
-                        <div className="text-right font-bold text-slate-900">
-                            {data.tahun_lulus || '-'}
-                        </div>
-                    </div>
-
-                    <div className="col-span-full my-4 border-t border-slate-200" />
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">
-                            Nama Orang Tua/Wali:
-                        </div>
-                        <div className="text-right font-bold text-slate-900">
-                            {data.nama_orang_tua || '-'}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">
-                            Nomor Telepon:
-                        </div>
-                        <div className="text-right font-mono font-bold text-slate-900">
-                            {data.telepon || '-'}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">
-                            Alamat Email:
-                        </div>
-                        <div className="text-right font-bold text-slate-900">
-                            {data.email_orang_tua || '-'}
-                        </div>
-                    </div>
-
-                    <div className="col-span-full my-4 border-t border-slate-200" />
-
-                    <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                        <div className="font-semibold text-slate-500">
-                            Dokumen Terlampir:
-                        </div>
-                        <div className="text-right font-bold text-slate-900">
-                            {filePreviews.akta_kelahiran
-                                ? '✓ Akta Kelahiran'
-                                : '✗ Akta Kelahiran'}
-                            {filePreviews.ijazah ? ' ✓ Ijazah' : ' ✗ Ijazah'}
-                            {filePreviews.skhun ? ' ✓ SKHUN' : ' ✗ SKHUN'}
-                            {filePreviews.kartu_keluarga
-                                ? ' ✓ Kartu Keluarga'
-                                : ' ✗ Kartu Keluarga'}
-                            {filePreviews.foto ? ' ✓ Foto' : ' ✗ Foto'}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+function DocumentsForm({ data, handleFileChange, removeFile, filePreviews, errors }: any) {
+    const docs = [
+        { field: 'foto', label: 'Pas Foto 3x4 (Warna)', icon: <User /> },
+        { field: 'akta_kelahiran', label: 'Akta Kelahiran', icon: <FileText /> },
+        { field: 'kartu_keluarga', label: 'Kartu Keluarga', icon: <Users /> },
+        { field: 'ijazah', label: 'Ijazah / Ket. Lulus', icon: <Award /> },
+        { field: 'skhun', label: 'SKHUN / SHUN', icon: <FileText /> },
+    ];
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 font-sans text-slate-900 antialiased">
-            <Head title="Sistem Pendaftaran Siswa Baru (PPDB)" />
-
-            {/* Animated Background Elements */}
-            <div className="fixed inset-0 -z-10 overflow-hidden">
-                <div className="absolute -top-40 -right-40 h-96 w-96 animate-pulse rounded-full bg-gradient-to-br from-indigo-400/10 to-purple-400/10 blur-3xl" />
-                <div className="absolute -bottom-40 -left-40 h-96 w-96 animate-pulse rounded-full bg-gradient-to-tr from-purple-400/10 to-pink-400/10 blur-3xl animation-delay-2000" />
-                <div className="absolute top-1/2 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-gradient-to-br from-pink-400/5 to-orange-400/5 blur-3xl animation-delay-4000" />
-            </div>
-
-            <div className="container mx-auto px-4 py-8">
-                <div className="mx-auto max-w-5xl">
-                    {/* Header Section */}
-                    <div className="mb-12 text-center">
-                        <div className="mb-6 inline-flex items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 p-3 shadow-lg shadow-indigo-500/30">
-                            <GraduationCap className="h-10 w-10 text-white" />
-                        </div>
-                        <h1 className="mb-3 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-4xl font-bold text-transparent sm:text-5xl">
-                            Pendaftaran Siswa Baru
-                        </h1>
-                        <p className="mx-auto max-w-2xl text-lg text-slate-600">
-                            Bergabunglah bersama kami untuk masa depan yang
-                            cerah. Isi formulir di bawah ini dengan lengkap dan
-                            benar.
-                        </p>
-                    </div>
-
-                    {/* Progress Steps */}
-                    <div className="mb-12">
-                        <div className="relative mb-6 flex items-center justify-between">
-                            <div className="absolute top-1/2 left-0 -z-10 h-2 w-full -translate-y-1/2 overflow-hidden rounded-full bg-gradient-to-r from-slate-200 via-slate-200 to-slate-200 shadow-inner">
-                                <div
-                                    className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-700 ease-out"
-                                    style={{
-                                        width: `${progressPercentage}%`,
-                                    }}
-                                />
-                            </div>
-
-                            {steps.map((step) => {
-                                const isActive = step.id === currentStep;
-                                const isCompleted =
-                                    steps.findIndex(
-                                        (s) => s.id === currentStep,
-                                    ) >
-                                    steps.findIndex((s) => s.id === step.id);
-
-                                return (
-                                    <div
-                                        key={step.id}
-                                        className="relative flex flex-col items-center gap-3"
-                                    >
-                                        <div
-                                            className={`relative flex size-14 items-center justify-center rounded-full font-bold text-white shadow-lg transition-all duration-500 ${
-                                                isActive
-                                                    ? 'scale-110 bg-gradient-to-br from-indigo-500 to-purple-500 shadow-indigo-500/50 ring-4 ring-indigo-100'
-                                                    : isCompleted
-                                                      ? 'bg-gradient-to-br from-indigo-500 to-purple-500 shadow-purple-500/30'
-                                                      : 'bg-slate-200 text-slate-500 shadow-sm'
-                                            }`}
-                                        >
-                                            {isCompleted ? (
-                                                <CheckCircle className="h-6 w-6" />
-                                            ) : (
-                                                <span className="text-lg">
-                                                    {step.number}
-                                                </span>
-                                            )}
-                                            {isActive && (
-                                                <div className="absolute -inset-1 animate-ping rounded-full bg-gradient-to-r from-indigo-400 to-purple-400 opacity-20" />
-                                            )}
-                                        </div>
-                                        <span
-                                            className={`hidden text-xs font-bold tracking-wide sm:block ${
-                                                isActive
-                                                    ? 'text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text'
-                                                    : isCompleted
-                                                      ? 'text-indigo-600'
-                                                      : 'text-slate-400'
-                                            }`}
-                                        >
-                                            {step.title}
-                                        </span>
+        <div className="grid sm:grid-cols-2 gap-8">
+            {docs.map((d) => (
+                <div key={d.field} className="space-y-4">
+                    <Label className="text-[11px] font-[950] text-slate-400 uppercase tracking-[0.3em]">{d.label}</Label>
+                    <div className="relative group">
+                        {filePreviews[d.field] ? (
+                            <div className="relative overflow-hidden rounded-[2rem] border-2 border-green-500 bg-green-50 p-6 flex items-center justify-between gap-4">
+                                <div className="flex items-center gap-4 min-w-0">
+                                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-500 text-white shrink-0 shadow-lg shadow-green-500/20">
+                                        <CheckCircle2 className="size-6" />
                                     </div>
-                                );
-                            })}
-                        </div>
-                        <div className="flex items-center justify-center gap-2">
-                            <Sparkles className="h-4 w-4 text-purple-500" />
-                            <p className="text-center text-sm font-semibold text-slate-600">
-                                Langkah {currentStepIndex + 1} dari{' '}
-                                {steps.length}
-                                <span className="ml-2 text-purple-600">
-                                    ({
-                                        steps[currentStepIndex].title
-                                    })
-                                </span>
-                            </p>
-                        </div>
-                    </div>
-
-                    <form
-                        onSubmit={
-                            currentStep === 'confirmation'
-                                ? submit
-                                : (e) => e.preventDefault()
-                        }
-                        encType="multipart/form-data"
-                    >
-                        <div className="space-y-8">
-                            <div className="overflow-hidden rounded-2xl border-0 bg-white/70 backdrop-blur-xl shadow-2xl shadow-indigo-500/10 ring-1 ring-black/5">
-                                <div className="relative overflow-hidden border-b border-gradient-to-r from-transparent via-indigo-100 to-transparent bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 p-8">
-                                    <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 via-purple-500/5 to-pink-500/5" />
-                                    <div className="relative">
-                                        <h2 className="flex items-center gap-3 text-2xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-                                            {currentStep === 'student' && (
-                                                <div className="flex rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 p-2.5 shadow-lg shadow-indigo-500/30">
-                                                    <User className="h-6 w-6 text-white" />
-                                                </div>
-                                            )}
-                                            {currentStep === 'parent' && (
-                                                <div className="flex rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 p-2.5 shadow-lg shadow-purple-500/30">
-                                                    <Users className="h-6 w-6 text-white" />
-                                                </div>
-                                            )}
-                                            {currentStep === 'school' && (
-                                                <div className="flex rounded-xl bg-gradient-to-br from-pink-500 to-orange-500 p-2.5 shadow-lg shadow-pink-500/30">
-                                                    <School className="h-6 w-6 text-white" />
-                                                </div>
-                                            )}
-                                            {currentStep === 'documents' && (
-                                                <div className="flex rounded-xl bg-gradient-to-br from-orange-500 to-red-500 p-2.5 shadow-lg shadow-orange-500/30">
-                                                    <FileText className="h-6 w-6 text-white" />
-                                                </div>
-                                            )}
-                                            {currentStep === 'confirmation' && (
-                                                <div className="flex rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 p-2.5 shadow-lg shadow-green-500/30">
-                                                    <Award className="h-6 w-6 text-white" />
-                                                </div>
-                                            )}
-                                            {steps[currentStepIndex].title}
-                                        </h2>
-                                        {currentStep === 'student' && (
-                                            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                                                Mohon berikan informasi identitas
-                                                legal yang akurat sesuai dengan
-                                                dokumen resmi.
-                                            </p>
-                                        )}
-                                        {currentStep === 'parent' && (
-                                            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                                                Informasi orang tua atau wali
-                                                yang sah untuk keperluan
-                                                komunikasi.
-                                            </p>
-                                        )}
-                                        {currentStep === 'school' && (
-                                            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                                                Data riwayat sekolah asal untuk
-                                                verifikasi kelulusan.
-                                            </p>
-                                        )}
-                                        {currentStep === 'documents' && (
-                                            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                                                Unggah dokumen yang diperlukan
-                                                dalam format PDF, JPG, atau PNG
-                                                (Maks 5MB per file).
-                                            </p>
-                                        )}
-                                        {currentStep === 'confirmation' && (
-                                            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                                                Tinjau kembali semua data yang
-                                                telah diisi sebelum
-                                                mengirimkan pendaftaran.
-                                            </p>
-                                        )}
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-black text-green-950 truncate">{filePreviews[d.field].name}</p>
+                                        <p className="text-[10px] font-bold text-green-600 uppercase tracking-widest mt-1">Berkas Terunggah</p>
                                     </div>
                                 </div>
-
-                                <div className="p-8">
-                                    {currentStep === 'student' &&
-                                        renderStudentStep()}
-                                    {currentStep === 'parent' &&
-                                        renderParentStep()}
-                                    {currentStep === 'school' &&
-                                        renderSchoolStep()}
-                                    {currentStep === 'documents' &&
-                                        renderDocumentsStep()}
-                                    {currentStep === 'confirmation' &&
-                                        renderConfirmationStep()}
+                                <button type="button" onClick={() => removeFile(d.field)} className="text-green-500 hover:text-red-500 transition-colors p-2"><X className="size-5" /></button>
+                            </div>
+                        ) : (
+                            <label className="flex flex-col items-center justify-center gap-6 p-10 rounded-[2rem] bg-slate-50 border-2 border-dashed border-slate-200 cursor-pointer hover:bg-white hover:border-blue-600 group transition-all group-hover:shadow-2xl group-hover:shadow-blue-600/5">
+                                <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" onChange={(e) => handleFileChange(d.field, e.target.files?.[0] || null)} />
+                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-slate-400 group-hover:text-blue-600 shadow-sm transition-all group-hover:scale-110 group-hover:rotate-6">
+                                    <Upload className="size-7" />
                                 </div>
-                            </div>
-
-                            <div className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 p-6 backdrop-blur-sm sm:flex-row">
-                                <Button
-                                    type="button"
-                                    size="lg"
-                                    onClick={handlePrevious}
-                                    variant="outline"
-                                    disabled={currentStep === 'student'}
-                                    className="w-full border-2 border-slate-300 bg-white/50 text-slate-600 shadow-lg backdrop-blur-sm transition-all hover:border-indigo-400 hover:bg-indigo-50 hover:shadow-indigo-500/20 disabled:opacity-50 sm:w-auto"
-                                >
-                                    <ArrowLeft className="mr-2 h-5 w-5" />
-                                    Sebelumnya
-                                </Button>
-
-                                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                                    {currentStep !== 'confirmation' && (
-                                        <>
-                                            <Button
-                                                type="button"
-                                                size="lg"
-                                                variant="outline"
-                                                onClick={saveDraft}
-                                                className="border-2 border-indigo-400 bg-white/50 text-indigo-600 shadow-lg backdrop-blur-sm transition-all hover:border-indigo-500 hover:bg-indigo-50 hover:shadow-indigo-500/20 sm:w-auto"
-                                            >
-                                                <Save className="mr-2 h-5 w-5" />
-                                                Simpan Draft
-                                            </Button>
-
-                                            <Button
-                                                type="button"
-                                                size="lg"
-                                                onClick={handleNext}
-                                                className="w-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-lg shadow-indigo-500/30 transition-all hover:from-indigo-600 hover:to-purple-600 hover:shadow-indigo-500/50 hover:scale-105 sm:w-auto"
-                                            >
-                                                Selanjutnya
-                                                <ArrowRight className="ml-2 h-5 w-5" />
-                                            </Button>
-                                        </>
-                                    )}
-
-                                    {currentStep === 'confirmation' && (
-                                        <Button
-                                            type="submit"
-                                            size="lg"
-                                            disabled={processing}
-                                            className="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-lg shadow-green-500/30 transition-all hover:from-green-600 hover:to-emerald-600 hover:shadow-green-500/50 hover:scale-105 sm:w-auto"
-                                        >
-                                            {processing ? (
-                                                <>
-                                                    <svg
-                                                        className="mr-3 -ml-1 h-5 w-5 animate-spin text-white"
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        fill="none"
-                                                        viewBox="0 0 24 24"
-                                                    >
-                                                        <circle
-                                                            className="opacity-25"
-                                                            cx="12"
-                                                            cy="12"
-                                                            r="10"
-                                                            stroke="currentColor"
-                                                            strokeWidth="4"
-                                                        ></circle>
-                                                        <path
-                                                            className="opacity-75"
-                                                            fill="currentColor"
-                                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                                        ></path>
-                                                    </svg>
-                                                    Sedang Mengirim...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    Kirim Pendaftaran
-                                                    <Send className="ml-2 h-5 w-5" />
-                                                </>
-                                            )}
-                                        </Button>
-                                    )}
+                                <div className="text-center">
+                                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 group-hover:text-slate-900 transition-colors">Telusuri Dokumen</p>
+                                    <p className="text-[9px] font-bold text-slate-300 mt-2">JPG, PNG, PDF (Maks 5MB)</p>
                                 </div>
-                            </div>
-                        </div>
-                    </form>
-
-                    {/* Footer */}
-                    <div className="mt-16 overflow-hidden rounded-2xl border border-gradient-to-r from-transparent via-slate-200 to-transparent bg-white/50 backdrop-blur-sm shadow-lg">
-                        <div className="flex flex-col items-center justify-between gap-6 p-8 md:flex-row">
-                            <div className="flex items-center gap-3">
-                                <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 shadow-lg shadow-indigo-500/30">
-                                    <GraduationCap className="h-6 w-6 text-white" />
-                                </div>
-                                <p className="text-sm font-semibold text-slate-600">
-                                    © 2025 Sekolah Kami. Hak Cipta Dilindungi.
-                                </p>
-                            </div>
-                            <div className="flex gap-6">
-                                <a
-                                    href="#"
-                                    className="text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600"
-                                >
-                                    Kebijakan Privasi
-                                </a>
-                                <a
-                                    href="#"
-                                    className="text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600"
-                                >
-                                    Syarat & Ketentuan
-                                </a>
-                                <a
-                                    href="#"
-                                    className="text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-600"
-                                >
-                                    Hubungi Kami
-                                </a>
-                            </div>
-                        </div>
+                            </label>
+                        )}
                     </div>
+                    <InputError message={errors[d.field]} />
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function ConfirmationReview({ data, filePreviews }: any) {
+    return (
+        <div className="space-y-16">
+            <div className="bg-blue-50/50 rounded-[2.5rem] p-10 border border-blue-100">
+                <div className="flex items-center gap-4 mb-8">
+                    <Sparkles className="size-6 text-blue-600" />
+                    <h3 className="text-xl font-[900] tracking-tighter uppercase text-slate-950">Review Akhir Data</h3>
+                </div>
+                <div className="grid md:grid-cols-2 gap-12">
+                    <ReviewSection title="Siswa" items={[
+                        { label: 'Nama', value: data.name },
+                        { label: 'NIK', value: data.nik },
+                        { label: 'Lahir', value: `${data.tempat_lahir}, ${data.tanggal_lahir}` }
+                    ]} />
+                    <ReviewSection title="Kontak" items={[
+                        { label: 'Wali', value: data.nama_orang_tua },
+                        { label: 'HP', value: data.telepon },
+                        { label: 'Sekolah', value: data.asal_sekolah }
+                    ]} />
                 </div>
             </div>
+            
+            <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 mt-1">
+                    <Info className="size-5 text-orange-500" />
+                </div>
+                <p className="text-sm font-medium text-slate-600 leading-relaxed italic">
+                    Dengan mengeklik tombol submit di bawah, saya menyatakan bahwa seluruh data yang diunggah adalah benar adanya dan siap menanggung risiko apabila dikemudian hari ditemukan ketidaksesuaian data.
+                </p>
+            </div>
+        </div>
+    );
+}
+
+{/* Shared Premium Elements */}
+
+function PremiumInput({ id, label, icon, error, ...props }: any) {
+    return (
+        <div className="space-y-4 group">
+            <Label htmlFor={id} className="text-[11px] font-[950] text-slate-400 uppercase tracking-[0.3em] group-focus-within:text-blue-600 transition-colors">{label}</Label>
+            <div className="relative">
+                <div className="absolute inset-y-0 left-8 flex items-center pointer-events-none text-slate-300 group-focus-within:text-blue-600 transition-colors">
+                    {icon}
+                </div>
+                <input
+                    id={id}
+                    className="w-full h-[72px] pl-20 pr-8 bg-slate-50 border-2 border-slate-100 rounded-[2rem] text-slate-950 font-bold placeholder:text-slate-300 outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all"
+                    {...props}
+                />
+            </div>
+            {error && <InputError message={error} />}
+        </div>
+    );
+}
+
+function ReviewSection({ title, items }: any) {
+    return (
+        <div className="space-y-6">
+            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-600">{title}</h4>
+            <div className="space-y-4">
+                {items.map((it: any, i: number) => (
+                    <div key={i} className="flex flex-col">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{it.label}</span>
+                        <span className="text-base font-[900] text-slate-900 truncate">{it.value || '-'}</span>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function InfoItem({ text }: { text: string }) {
+    return (
+        <div className="flex gap-4">
+            <div className="flex-shrink-0 mt-1">
+                <CheckCircle2 className="size-4 text-blue-500" />
+            </div>
+            <p className="text-xs font-bold text-slate-400 leading-relaxed uppercase tracking-wider">{text}</p>
+        </div>
+    );
+}
+
+function HelpLink({ icon, text }: any) {
+    return (
+        <div className="flex items-center gap-4 group cursor-pointer">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-400 group-hover:bg-orange-500 group-hover:text-white transition-all duration-300">
+                {icon}
+            </div>
+            <span className="text-xs font-black text-slate-600 group-hover:text-slate-950 transition-colors uppercase tracking-widest">{text}</span>
         </div>
     );
 }

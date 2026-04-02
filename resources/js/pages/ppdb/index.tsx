@@ -38,11 +38,18 @@ export default function Index({ registrations }: { registrations: any }) {
                             dan penerimaan.
                         </p>
                     </div>
-                    <Button asChild className="bg-indigo-600 font-bold hover:bg-indigo-700">
-                        <Link href="/admin/ppdb/ranking">
-                            <Trophy className="mr-2 h-4 w-4" /> Lihat Ranking Seleksi
-                        </Link>
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button asChild className="bg-indigo-600 font-bold hover:bg-indigo-700">
+                            <Link href="/ppdb/register">
+                                <UserPlus className="mr-2 h-4 w-4" /> Tambah Pendaftaran
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline" className="font-bold">
+                            <Link href="/admin/ppdb/ranking">
+                                <Trophy className="mr-2 h-4 w-4" /> Ranking
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 {/* Status Toggles/Cards */}

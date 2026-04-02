@@ -1,36 +1,37 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.1
-milestone_name: Profil & Data Siswa
-status: phase-complete
+milestone_name: Fitur Tambahan & Lifecycle
+status: in-progress
 last_updated: "2026-03-31T00:00:00.000Z"
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
+  total_phases: 2
+  completed_phases: 2
+  total_plans: 4
+  completed_plans: 4
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-30)
+See: .planning/PROJECT.md (updated 2026-03-31)
 
 **Core value:** Alur data yang mulus antara penerimaan siswa baru dan operasional akademik harian untuk mengurangi beban administratif.
 **(Last Milestone:** v1.0 SekolahV2 MVP (Shipped 2026-03-30)
-**Current focus:** Milestone v1.1 - Edit Profil Siswa
+**Current focus:** Phase 02 - Kenaikan & Rolling Kelas Berimbang (COMPLETE)
 **Active Context:**
 
-- Plan 01-01 (Siswa Profile Backend) complete.
-- Plan 01-02 (Siswa Profile Frontend UI) complete.
-- Phase 01 complete!
+- Phase 01: Edit Profil Siswa (COMPLETE)
+- Phase 02: Kenaikan & Rolling Kelas Berimbang (COMPLETE)
+- Backend round-robin gender distribution implemented.
+- Interactive UI with manual override/simulation implemented.
 
 ## Current Position
 
-- Phase: 01-edit-profil-detail-siswa (COMPLETE)
+- Phase: 02-kenaikan-dan-rolling-kelas-berimbang-dengan-override (COMPLETE)
 - Plan: 02 (complete)
-- Progress: [██████████] 100% (2/2 plans)
+- Progress: [██████████] 100% (2/2 plans in phase)
 
 ## Decisions
 
@@ -41,3 +42,11 @@ See: .planning/PROJECT.md (updated 2026-03-30)
 5. Admin uses Dialog modal for profile editing (per D-04)
 6. Siswa uses inline edit toggle on dashboard (per D-05)
 7. Parent data reads from siswa.profile first, falls back to siswa.registration for backward compat
+8. KenaikanKelasController uses syncWithoutDetaching to support multiple rombel assignments (history).
+9. Round-robin shuffling logic implemented in backend to ensure gender balance in drafts.
+10. Interactive Drag-and-Drop alternative: Simple dropdown "Pindah" in Card per Rombel to update local React state.
+11. Manual override uses finalize payload to backend for permanent storage.
+
+## Roadmap Evolution
+- Phase 1 added: Edit Profil Detail Siswa
+- Phase 2 added: Kenaikan dan Rolling Kelas Berimbang dengan Override (Manual Override UI and Drafting)

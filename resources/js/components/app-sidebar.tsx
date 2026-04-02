@@ -8,16 +8,20 @@ import {
     GraduationCap,
     LayoutGrid,
     Library,
+    LogOut,
     School,
+    ShieldAlert,
     Trophy,
     User,
     UserPlus,
     Users,
+    ArrowUpCircle,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { Button } from '@/components/ui/button';
 import {
     Sidebar,
     SidebarContent,
@@ -87,6 +91,12 @@ const allNavItems: NavItemWithRoles[] = [
         roles: ['Super Admin', 'Staf Akademik'],
     },
     {
+        title: 'Kenaikan & Rolling',
+        href: '/admin/academic/kenaikan-kelas',
+        icon: ArrowUpCircle,
+        roles: ['Super Admin', 'Staf Akademik'],
+    },
+    {
         title: 'Data Guru',
         href: '/admin/guru',
         icon: GraduationCap,
@@ -138,15 +148,34 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
-    const userRoles: string[] = (auth?.user as Record<string, unknown>)?.roles as string[] ?? [];
+    const { auth } = usePage<any>().props;
+    const user = auth?.user;
+    const isImpersonating = user?.is_impersonating;
+    const userRoles: string[] = user?.roles ?? [];
 
-    const mainNavItems: NavItem[] = allNavItems.filter((item) => {
-        if (!item.roles) {
+    const mainNavItems: NavItem[] = allNavItems
+        .filter((item) => {
+            if (!item.roles) {
+                return true;
+            }
+            if (!item.roles.some((role) => userRoles.includes(role))) {
+                return false;
+            }
+
+            // Custom logic for Manajemen Rapor visibility
+            if (item.title === 'Manajemen Rapor' && userRoles.includes('Guru') && !userRoles.includes('Super Admin') && !userRoles.includes('Staf Akademik')) {
+                return !!user?.is_wali_kelas;
+            }
+
             return true;
-        }
-        return item.roles.some((role) => userRoles.includes(role));
-    });
+        })
+        .map((item) => {
+            // If user is ONLY a Guru (not Admin), redirect Jadwal to the teacher's daily view
+            if (item.title === 'Jadwal' && userRoles.includes('Guru') && !userRoles.includes('Super Admin') && !userRoles.includes('Staf Akademik')) {
+                return { ...item, href: '/guru/jadwal' };
+            }
+            return item;
+        });
 
     return (
         <Sidebar
@@ -171,6 +200,29 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent className="bg-transparent">
+                {isImpersonating && (
+                    <div className="mx-2 my-2 rounded-lg bg-amber-500/10 p-3 ring-1 ring-amber-500/20">
+                        <div className="flex items-center gap-3">
+                            <div className="rounded-md bg-amber-500 p-1.5 text-white">
+                                <ShieldAlert className="h-4 w-4" />
+                            </div>
+                            <div className="flex flex-col flex-1 min-w-0">
+                                <p className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400 leading-tight">Penyamaran</p>
+                                <p className="text-xs truncate font-medium text-amber-700 dark:text-amber-300">{user.name}</p>
+                            </div>
+                        </div>
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            className="w-full mt-2 bg-amber-500 text-white hover:bg-amber-600 h-7 text-xs shadow-sm ring-1 ring-amber-600/20"
+                            asChild
+                        >
+                            <a href="/admin/impersonate/leave">
+                                <LogOut className="mr-1.5 h-3 w-3" /> Kembali ke Admin
+                            </a>
+                        </Button>
+                    </div>
+                )}
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 

@@ -1,7 +1,7 @@
 import { Head, useForm, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { BookOpen, Save, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { BookOpen, Save, ArrowLeft, AlertTriangle, Image as ImageIcon, X, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { index as jadwalIndex } from '@/routes/guru/jadwal';
@@ -13,6 +13,7 @@ interface Journal {
     topic: string;
     description: string | null;
     is_inval: boolean;
+    media_urls?: { id: number, url: string, name: string }[];
 }
 
 interface PageProps {
@@ -32,7 +33,21 @@ export default function JournalForm({ schedule, date, journal, isInval }: PagePr
         date: date,
         topic: journal?.topic || '',
         description: journal?.description || '',
+        photos: [] as File[],
     });
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files) {
+            const newFiles = Array.from(e.target.files);
+            setData('photos', [...data.photos, ...newFiles]);
+        }
+    };
+
+    const removeFile = (index: number) => {
+        const newFiles = [...data.photos];
+        newFiles.splice(index, 1);
+        setData('photos', newFiles);
+    };
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -96,20 +111,80 @@ export default function JournalForm({ schedule, date, journal, isInval }: PagePr
 
                         <div>
                             <label htmlFor="description" className="block text-sm font-semibold text-slate-700 mb-2">
-                                Deskripsi Kegiatan
+                                Deskripsi Kegiatan <span className="text-red-500">*</span>
                             </label>
                             <textarea
                                 id="description"
                                 rows={5}
+                                required
                                 placeholder="Tuliskan ringkasan kegiatan belajar mengajar yang telah dilakukan..."
                                 value={data.description}
                                 onChange={(e) => setData('description', e.target.value)}
-                                className="w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                className="w-full rounded-2xl border-slate-200 bg-slate-50/50 p-4 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm transition-all hover:bg-white"
                             />
                             {errors.description && <p className="mt-1 text-sm text-red-600">{errors.description}</p>}
                         </div>
 
-                        <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                        <div>
+                            <label className="block text-sm font-semibold text-slate-700 mb-3">
+                                Foto Bukti Pengajaran
+                            </label>
+                            
+                            {/* Existing Media */}
+                            {journal?.media_urls && journal.media_urls.length > 0 && (
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                                    {journal.media_urls.map((media) => (
+                                        <div key={media.id} className="group relative aspect-square rounded-2xl overflow-hidden border-2 border-slate-100 shadow-sm bg-slate-50">
+                                            <img src={media.url} alt={media.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                <ImageIcon className="text-white w-5 h-5" />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* Upload Preview */}
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                {data.photos.map((file, idx) => (
+                                    <div key={idx} className="relative aspect-square rounded-2xl overflow-hidden border-2 border-emerald-200 shadow-md group">
+                                        <img 
+                                            src={URL.createObjectURL(file)} 
+                                            alt="preview" 
+                                            className="h-full w-full object-cover" 
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => removeFile(idx)}
+                                            className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full shadow-lg hover:bg-red-600 transition-colors transform hover:scale-110"
+                                        >
+                                            <X className="w-3.5 h-3.5" />
+                                        </button>
+                                        <div className="absolute inset-x-0 bottom-0 bg-black/60 p-1.5 text-[8px] text-white truncate text-center">
+                                            {file.name}
+                                        </div>
+                                    </div>
+                                ))}
+                                
+                                <label className="flex flex-col items-center justify-center aspect-square rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-600 transition-all cursor-pointer group shadow-inner">
+                                    <input 
+                                        type="file" 
+                                        multiple 
+                                        accept="image/*" 
+                                        onChange={handleFileChange} 
+                                        className="hidden" 
+                                    />
+                                    <div className="p-3 bg-white rounded-2xl shadow-sm border border-slate-100 mb-2 group-hover:scale-110 transition-transform">
+                                        <Plus className="w-6 h-6 text-slate-400 group-hover:text-emerald-500" />
+                                    </div>
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-emerald-600">Tambah Foto</span>
+                                </label>
+                            </div>
+                            <p className="text-xs text-slate-400 italic">Format: JPG, PNG. Maksimal 2MB per foto.</p>
+                            {errors.photos && <p className="mt-2 text-sm text-red-600">{errors.photos}</p>}
+                        </div>
+
+                        <div className="flex justify-end gap-3 pt-6 border-t border-slate-100">
                             <Button type="submit" disabled={processing} className="px-8 bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-500/20">
                                 <Save className="w-4 h-4 mr-2" />
                                 {processing ? 'Menyimpan...' : 'Simpan Jurnal'}

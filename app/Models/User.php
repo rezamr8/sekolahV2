@@ -69,4 +69,14 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Siswa::class, 'orang_tua_siswa')->withTimestamps();
     }
+
+    public function canImpersonate(): bool
+    {
+        return $this->hasRole('Super Admin');
+    }
+
+    public function canBeImpersonated(): bool
+    {
+        return ! $this->hasRole('Super Admin');
+    }
 }

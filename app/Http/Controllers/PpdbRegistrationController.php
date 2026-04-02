@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePpdbRegistrationRequest;
+use App\Http\Requests\UpdatePpdbRegistrationRequest;
 use App\Http\Requests\UpdatePpdbScoreRequest;
 use App\Models\PpdbRegistration;
 use App\Models\Siswa;
@@ -124,6 +125,32 @@ class PpdbRegistrationController extends Controller
         $ppdbRegistration->load('media');
 
         return Inertia::render('ppdb/show', [
+            'registration' => $ppdbRegistration,
+        ]);
+    }
+
+    public function update(UpdatePpdbRegistrationRequest $request, PpdbRegistration $ppdbRegistration): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $ppdbRegistration->update($data);
+
+        $mediaFields = ['ijazah', 'skhun', 'kartu_keluarga', 'akta_kelahiran', 'foto'];
+        foreach ($mediaFields as $field) {
+            if ($request->hasFile($field)) {
+                $ppdbRegistration->clearMediaCollection($field);
+                $ppdbRegistration->addMediaFromRequest($field)->toMediaCollection($field);
+            }
+        }
+
+        return redirect()->route('admin.ppdb.show', $ppdbRegistration)->with('success', 'Data pendaftaran berhasil diperbarui.');
+    }
+
+    public function edit(PpdbRegistration $ppdbRegistration): Response
+    {
+        $ppdbRegistration->load('media');
+
+        return Inertia::render('ppdb/edit', [
             'registration' => $ppdbRegistration,
         ]);
     }

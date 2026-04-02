@@ -36,7 +36,6 @@ class AcademicSeeder extends Seeder
             $guru = Guru::create([
                 'user_id' => $user->id,
                 'nip' => '198'.rand(10000000, 99999999),
-                'specialization' => 'Mata Pelajaran '.$i,
                 'is_active' => true,
             ]);
             $gurus[] = $guru;
@@ -62,7 +61,7 @@ class AcademicSeeder extends Seeder
                 'password' => bcrypt('password'),
                 'email_verified_at' => now(),
             ]);
-            $user->assignRole('Siswa/Wali');
+            $user->assignRole('Siswa');
 
             $siswa = Siswa::create([
                 'user_id' => $user->id,

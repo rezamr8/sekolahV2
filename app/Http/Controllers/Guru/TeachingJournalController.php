@@ -21,6 +21,14 @@ class TeachingJournalController extends Controller
             ->where('date', $date)
             ->first();
 
+        if ($journal) {
+            $journal->media_urls = $journal->getMedia('foto_bukti')->map(fn ($m) => [
+                'id' => $m->id,
+                'url' => $m->getUrl(),
+                'name' => $m->file_name,
+            ]);
+        }
+
         $guruId = auth()->user()->guru->id;
         $isInval = $guruId !== $schedule->guru_id;
 
@@ -38,12 +46,13 @@ class TeachingJournalController extends Controller
             'date' => ['required', 'date'],
             'topic' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'photos.*' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
         ]);
 
         $guruId = auth()->user()->guru->id;
         $isInval = $guruId !== $schedule->guru_id;
 
-        TeachingJournal::updateOrCreate(
+        $journal = TeachingJournal::updateOrCreate(
             [
                 'schedule_id' => $schedule->id,
                 'date' => $request->input('date'),
@@ -55,6 +64,12 @@ class TeachingJournalController extends Controller
                 'is_inval' => $isInval,
             ]
         );
+
+        if ($request->hasFile('photos')) {
+            foreach ($request->file('photos') as $photo) {
+                $journal->addMedia($photo)->toMediaCollection('foto_bukti');
+            }
+        }
 
         return redirect()->back()->with('success', 'Jurnal KBM berhasil disimpan.');
     }

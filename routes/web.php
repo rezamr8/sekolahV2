@@ -6,6 +6,7 @@ use App\Http\Controllers\Guru\JadwalHarianController;
 use App\Http\Controllers\Guru\TeachingJournalController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\GuruInvalController;
+use App\Http\Controllers\KenaikanKelasController;
 use App\Http\Controllers\OrangTua\DashboardController as OrangTuaDashboardController;
 use App\Http\Controllers\PpdbRegistrationController;
 use App\Http\Controllers\RombelController;
@@ -70,6 +71,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/admin/ppdb/{ppdbRegistration}/accept', [PpdbRegistrationController::class, 'accept'])->name('admin.ppdb.accept');
         Route::post('/admin/ppdb/{ppdbRegistration}/reject', [PpdbRegistrationController::class, 'reject'])->name('admin.ppdb.reject');
         Route::post('/admin/ppdb/{ppdbRegistration}/reset-status', [PpdbRegistrationController::class, 'resetStatus'])->name('admin.ppdb.reset-status');
+        Route::get('/admin/ppdb/{ppdbRegistration}/edit', [PpdbRegistrationController::class, 'edit'])->name('admin.ppdb.edit');
+        Route::put('/admin/ppdb/{ppdbRegistration}', [PpdbRegistrationController::class, 'update'])->name('admin.ppdb.update');
     });
 
     // Admin Academic routes (Super Admin, Staf Akademik)
@@ -126,7 +129,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Jurnal KBM (Admin read-only)
         Route::get('/admin/academic/jurnal', [App\Http\Controllers\Admin\TeachingJournalController::class, 'index'])->name('admin.academic.jurnal.index');
 
-        // Report Cards
+        // Kenaikan & Rolling Kelas
+        Route::get('/admin/academic/kenaikan-kelas', [KenaikanKelasController::class, 'index'])->name('admin.akademik.kenaikan.index');
+        Route::post('/admin/academic/kenaikan-kelas/draft', [KenaikanKelasController::class, 'draft'])->name('admin.akademik.kenaikan.draft');
+        Route::post('/admin/academic/kenaikan-kelas', [KenaikanKelasController::class, 'store'])->name('admin.akademik.kenaikan.store');
+    });
+
+    // Report Cards (Super Admin, Staf Akademik, Guru)
+    Route::middleware(['role:Super Admin|Staf Akademik|Guru'])->group(function () {
         Route::get('/admin/academic/report-cards', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'index'])->name('admin.academic.report-cards.index');
         Route::get('/admin/academic/report-cards/{rombel}', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'listStudents'])->name('admin.academic.report-cards.students');
         Route::get('/admin/academic/report-cards/{rombel}/{siswa}', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'show'])->name('admin.academic.report-cards.show');

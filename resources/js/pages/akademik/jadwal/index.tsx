@@ -46,6 +46,7 @@ interface Subject {
 interface Guru {
     id: number;
     user: { name: string };
+    subjects?: { id: number }[];
 }
 
 interface Schedule {
@@ -350,19 +351,23 @@ export default function Index({
                                                     dragOverSlot?.day === day && dragOverSlot?.time === time;
 
                                                 if (occupied) {
-                                                    return <td key={day} className="border-b border-r border-gray-200 last:border-r-0" />;
+                                                    return null;
                                                 }
+
+                                                const slotSpan = schedule ? getSlotSpan(schedule.start_time, schedule.end_time) : 1;
 
                                                 return (
                                                     <td
                                                         key={day}
-                                                        className={`border-b border-r border-gray-200 p-1 last:border-r-0 relative min-h-[52px] h-[52px] transition-colors ${
+                                                        rowSpan={slotSpan}
+                                                        className={`border-b border-r border-gray-200 p-1 last:border-r-0 relative transition-colors ${
                                                             isDragOver
                                                                 ? 'bg-blue-50 ring-2 ring-inset ring-blue-300'
                                                                 : isOperator && !schedule
                                                                     ? 'hover:bg-blue-50/50 cursor-pointer'
                                                                     : ''
                                                         }`}
+                                                        style={{ height: `${slotSpan * 52}px` }}
                                                         onClick={() => !schedule && openCreateForm(day, time)}
                                                         onDragOver={(e) => handleDragOver(e, day, time)}
                                                         onDragLeave={handleDragLeave}
@@ -373,7 +378,7 @@ export default function Index({
                                                                 draggable={isOperator}
                                                                 onDragStart={(e) => handleDragStart(e, schedule)}
                                                                 onDragEnd={handleDragEnd}
-                                                                className={`group/card rounded-lg border px-2 py-1.5 text-xs transition-all ${getSubjectColor(schedule.subject_id)} ${
+                                                                className={`group/card rounded-lg border px-2 py-1.5 text-xs transition-all flex flex-col h-full ${getSubjectColor(schedule.subject_id)} ${
                                                                     isOperator ? 'cursor-grab active:cursor-grabbing hover:shadow-md' : ''
                                                                 }`}
                                                                 onClick={(e) => {
@@ -405,8 +410,11 @@ export default function Index({
                                                                         </div>
                                                                     )}
                                                                 </div>
-                                                                <div className="text-[10px] opacity-60 mt-0.5">
-                                                                    {schedule.start_time.substring(0, 5)}-{schedule.end_time.substring(0, 5)}
+                                                                <div className="mt-auto pt-1 font-mono text-[10px] items-center flex justify-between opacity-70">
+                                                                    <span>{schedule.start_time.substring(0, 5)}-{schedule.end_time.substring(0, 5)}</span>
+                                                                    {slotSpan > 1 && (
+                                                                        <span className="bg-white/30 px-1 rounded text-[9px] uppercase font-bold">{slotSpan} Jam</span>
+                                                                    )}
                                                                 </div>
                                                             </div>
                                                         )}
@@ -440,7 +448,14 @@ export default function Index({
                                     </label>
                                     <Select
                                         value={data.subject_id}
-                                        onValueChange={(val) => setData('subject_id', val)}
+                                        onValueChange={(val) => {
+                                            const filteredGurus = gurus?.filter(g => g.subjects?.some(s => s.id.toString() === val));
+                                            if (filteredGurus?.length === 1) {
+                                                setData(d => ({ ...d, subject_id: val, guru_id: filteredGurus[0].id.toString() }));
+                                            } else {
+                                                setData(d => ({ ...d, subject_id: val, guru_id: '' }));
+                                            }
+                                        }}
                                     >
                                         <SelectTrigger className={errors.subject_id ? 'border-red-500' : ''}>
                                             <SelectValue placeholder="Pilih Mata Pelajaran" />
@@ -465,12 +480,15 @@ export default function Index({
                                     <Select
                                         value={data.guru_id}
                                         onValueChange={(val) => setData('guru_id', val)}
+                                        disabled={!data.subject_id}
                                     >
                                         <SelectTrigger className={errors.guru_id ? 'border-red-500' : ''}>
-                                            <SelectValue placeholder="Pilih Guru" />
+                                            <SelectValue placeholder={!data.subject_id ? "Pilih Mapel Dahulu" : "Pilih Guru"} />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {gurus?.map((g) => (
+                                            {gurus?.filter(g => 
+                                                !data.subject_id || g.subjects?.some(s => s.id.toString() === data.subject_id)
+                                            ).map((g) => (
                                                 <SelectItem key={g.id} value={g.id.toString()}>
                                                     {g.user.name}
                                                 </SelectItem>

@@ -195,3 +195,75 @@ test('admin siswa show page includes profile data', function () {
         ->where('siswa.profile.nik', '5555666677778888')
     );
 });
+
+// ===== Validation Error Message Tests =====
+
+test('profile validation returns custom error message for invalid nik', function () {
+    $admin = User::factory()->create()->assignRole('Super Admin');
+    $siswa = createSiswaWithUser();
+
+    $response = $this->actingAs($admin)->put("/admin/siswa/{$siswa->id}/profile", validProfileData(['nik' => '123']));
+
+    $response->assertSessionHasErrors(['nik']);
+    $errors = session('errors')->get('nik');
+    expect($errors[0])->toBe('NIK harus terdiri dari 16 digit.');
+});
+
+test('profile validation returns custom error message for invalid nisn', function () {
+    $admin = User::factory()->create()->assignRole('Super Admin');
+    $siswa = createSiswaWithUser();
+
+    $response = $this->actingAs($admin)->put("/admin/siswa/{$siswa->id}/profile", validProfileData(['nisn' => '123']));
+
+    $response->assertSessionHasErrors(['nisn']);
+    $errors = session('errors')->get('nisn');
+    expect($errors[0])->toBe('NISN harus terdiri dari 10 digit.');
+});
+
+test('profile validation returns custom error message for invalid email', function () {
+    $admin = User::factory()->create()->assignRole('Super Admin');
+    $siswa = createSiswaWithUser();
+
+    $response = $this->actingAs($admin)->put("/admin/siswa/{$siswa->id}/profile", validProfileData(['email_orang_tua' => 'not-an-email']));
+
+    $response->assertSessionHasErrors(['email_orang_tua']);
+    $errors = session('errors')->get('email_orang_tua');
+    expect($errors[0])->toBe('Format email orang tua tidak valid.');
+});
+
+test('profile validation returns custom error message for invalid npsn', function () {
+    $admin = User::factory()->create()->assignRole('Super Admin');
+    $siswa = createSiswaWithUser();
+
+    $response = $this->actingAs($admin)->put("/admin/siswa/{$siswa->id}/profile", validProfileData(['npsn_sekolah_asal' => '123']));
+
+    $response->assertSessionHasErrors(['npsn_sekolah_asal']);
+    $errors = session('errors')->get('npsn_sekolah_asal');
+    expect($errors[0])->toBe('NPSN sekolah asal harus terdiri dari 8 digit.');
+});
+
+test('profile validation returns multiple errors at once', function () {
+    $admin = User::factory()->create()->assignRole('Super Admin');
+    $siswa = createSiswaWithUser();
+
+    $response = $this->actingAs($admin)->put("/admin/siswa/{$siswa->id}/profile", validProfileData([
+        'nik' => '123',
+        'nisn' => '999',
+        'jenis_kelamin' => 'X',
+        'email_orang_tua' => 'invalid',
+    ]));
+
+    $response->assertSessionHasErrors(['nik', 'nisn', 'jenis_kelamin', 'email_orang_tua']);
+});
+
+test('siswa self-service profile validation rejects invalid data', function () {
+    $siswa = createSiswaWithUser();
+    SiswaProfile::factory()->create(['siswa_id' => $siswa->id]);
+
+    $response = $this->actingAs($siswa->user)->put('/siswa/profile', validProfileData([
+        'nik' => '123',
+        'email_orang_tua' => 'not-valid',
+    ]));
+
+    $response->assertSessionHasErrors(['nik', 'email_orang_tua']);
+});

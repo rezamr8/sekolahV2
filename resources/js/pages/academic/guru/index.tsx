@@ -190,7 +190,17 @@ export default function Index({ gurus }: { gurus: any }) {
                                                     : 'Inactive'}
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-6 py-4 flex items-center justify-end gap-2">
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="text-amber-600 hover:bg-amber-50 hover:text-amber-700 dark:hover:bg-amber-900/20"
+                                                asChild
+                                            >
+                                                <a href={`/admin/impersonate/take/${guru.user.id}`}>
+                                                    Login Sebagai
+                                                </a>
+                                            </Button>
                                             <Button
                                                 variant="ghost"
                                                 size="sm"

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { useState, useEffect } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     User,
     ChevronLeft,
@@ -16,6 +16,9 @@ import {
     Users,
     Phone,
     Pencil,
+    CheckCircle,
+    X,
+    AlertTriangle,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -57,6 +60,14 @@ interface Siswa {
         registration_number: string;
         status: string;
         created_at: string;
+        nik?: string;
+        nisn?: string;
+        tempat_lahir?: string;
+        tanggal_lahir?: string;
+        jenis_kelamin?: string;
+        alamat?: string;
+        asal_sekolah?: string;
+        tahun_lulus?: number;
         nama_orang_tua?: string;
         nomor_hp_orang_tua?: string;
         pekerjaan_orang_tua?: string;
@@ -73,27 +84,63 @@ interface Siswa {
 }
 
 export default function Show({ siswa }: { siswa: Siswa }) {
+    const { props } = usePage<{ flash?: { success?: string; error?: string }; errors: Record<string, string> }>();
+    const errors = props.errors || {};
     const [dialogOpen, setDialogOpen] = useState(false);
-    const [form, setForm] = useState({
-        nik: siswa.profile?.nik || '',
-        nisn: siswa.profile?.nisn || '',
-        tempat_lahir: siswa.profile?.tempat_lahir || '',
-        tanggal_lahir: siswa.profile?.tanggal_lahir || '',
-        jenis_kelamin: siswa.profile?.jenis_kelamin || '',
-        alamat: siswa.profile?.alamat || '',
-        asal_sekolah: siswa.profile?.asal_sekolah || '',
-        npsn_sekolah_asal: siswa.profile?.npsn_sekolah_asal || '',
-        tahun_lulus: siswa.profile?.tahun_lulus || '',
-        nama_orang_tua: siswa.profile?.nama_orang_tua || '',
-        pekerjaan_orang_tua: siswa.profile?.pekerjaan_orang_tua || '',
-        nomor_hp_orang_tua: siswa.profile?.nomor_hp_orang_tua || '',
-        email_orang_tua: siswa.profile?.email_orang_tua || '',
+    const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [processing, setProcessing] = useState(false);
+
+    useEffect(() => {
+        if (props.flash?.success) {
+            setNotification({ type: 'success', message: props.flash.success });
+        } else if (props.flash?.error) {
+            setNotification({ type: 'error', message: props.flash.error });
+        }
+    }, [props.flash]);
+
+    const hasErrors = Object.keys(errors).length > 0;
+
+    useEffect(() => {
+        if (hasErrors) {
+            setDialogOpen(true);
+        }
+    }, [hasErrors]);
+
+    const p = siswa.profile;
+    const r = siswa.registration;
+    const getFormDefaults = () => ({
+        nik: p?.nik || r?.nik || '',
+        nisn: p?.nisn || r?.nisn || '',
+        tempat_lahir: p?.tempat_lahir || r?.tempat_lahir || '',
+        tanggal_lahir: p?.tanggal_lahir || r?.tanggal_lahir || '',
+        jenis_kelamin: p?.jenis_kelamin || r?.jenis_kelamin || '',
+        alamat: p?.alamat || r?.alamat || '',
+        asal_sekolah: p?.asal_sekolah || r?.asal_sekolah || '',
+        npsn_sekolah_asal: p?.npsn_sekolah_asal || '',
+        tahun_lulus: p?.tahun_lulus || r?.tahun_lulus?.toString() || '',
+        nama_orang_tua: p?.nama_orang_tua || r?.nama_orang_tua || '',
+        pekerjaan_orang_tua: p?.pekerjaan_orang_tua || r?.pekerjaan_orang_tua || '',
+        nomor_hp_orang_tua: p?.nomor_hp_orang_tua || r?.nomor_hp_orang_tua || '',
+        email_orang_tua: p?.email_orang_tua || r?.email_orang_tua || '',
     });
+
+    const [form, setForm] = useState(getFormDefaults);
+
+    useEffect(() => {
+        setForm(getFormDefaults());
+    }, [siswa.profile, siswa.registration]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        setProcessing(true);
         router.put(`/admin/siswa/${siswa.id}/profile`, form, {
-            onSuccess: () => setDialogOpen(false),
+            onSuccess: () => {
+                setDialogOpen(false);
+                setProcessing(false);
+            },
+            onError: () => {
+                setProcessing(false);
+            },
         });
     };
 
@@ -119,6 +166,28 @@ export default function Show({ siswa }: { siswa: Siswa }) {
             <Head title={`Profil Siswa - ${siswa.user.name}`} />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-8">
+                {/* Flash Notification */}
+                {notification && (
+                    <div
+                        className={`flex items-center justify-between rounded-lg border px-4 py-3 text-sm font-medium shadow-sm ${
+                            notification.type === 'success'
+                                ? 'border-green-200 bg-green-50 text-green-800'
+                                : 'border-red-200 bg-red-50 text-red-800'
+                        }`}
+                    >
+                        <div className="flex items-center gap-2">
+                            {notification.type === 'success' ? (
+                                <CheckCircle className="h-4 w-4" />
+                            ) : (
+                                <X className="h-4 w-4" />
+                            )}
+                            {notification.message}
+                        </div>
+                        <button onClick={() => setNotification(null)} className="ml-4 rounded p-1 hover:bg-black/5">
+                            <X className="h-3 w-3" />
+                        </button>
+                    </div>
+                )}
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div className="flex items-center gap-4">
                         <Button variant="outline" size="icon" asChild className="h-9 w-9">
@@ -416,6 +485,22 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                             <DialogTitle>Edit Profil Siswa</DialogTitle>
                             <DialogDescription>Perbarui data personal siswa. Semua field bersifat opsional.</DialogDescription>
                         </DialogHeader>
+
+                        {/* Validation Error Summary */}
+                        {hasErrors && (
+                            <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                                <div>
+                                    <p className="font-semibold">Gagal menyimpan. Periksa kembali data berikut:</p>
+                                    <ul className="mt-1 list-disc pl-4 space-y-0.5">
+                                        {Object.values(errors).map((msg, i) => (
+                                            <li key={i}>{msg}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+                        )}
+
                         <form onSubmit={handleSubmit} className="space-y-6">
                             {/* Identitas Section */}
                             <div className="space-y-4">
@@ -423,29 +508,34 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <Label htmlFor="nik">NIK</Label>
-                                        <Input id="nik" value={form.nik} onChange={e => setForm({...form, nik: e.target.value})} placeholder="16 digit NIK" />
+                                        <Input id="nik" value={form.nik} onChange={e => setForm({...form, nik: e.target.value})} placeholder="16 digit NIK" className={errors.nik ? 'border-red-500' : ''} />
+                                        {errors.nik && <p className="mt-1 text-xs text-red-500">{errors.nik}</p>}
                                     </div>
                                     <div>
                                         <Label htmlFor="nisn">NISN</Label>
-                                        <Input id="nisn" value={form.nisn} onChange={e => setForm({...form, nisn: e.target.value})} placeholder="10 digit NISN" />
+                                        <Input id="nisn" value={form.nisn} onChange={e => setForm({...form, nisn: e.target.value})} placeholder="10 digit NISN" className={errors.nisn ? 'border-red-500' : ''} />
+                                        {errors.nisn && <p className="mt-1 text-xs text-red-500">{errors.nisn}</p>}
                                     </div>
                                     <div>
                                         <Label htmlFor="tempat_lahir">Tempat Lahir</Label>
-                                        <Input id="tempat_lahir" value={form.tempat_lahir} onChange={e => setForm({...form, tempat_lahir: e.target.value})} />
+                                        <Input id="tempat_lahir" value={form.tempat_lahir} onChange={e => setForm({...form, tempat_lahir: e.target.value})} className={errors.tempat_lahir ? 'border-red-500' : ''} />
+                                        {errors.tempat_lahir && <p className="mt-1 text-xs text-red-500">{errors.tempat_lahir}</p>}
                                     </div>
                                     <div>
                                         <Label htmlFor="tanggal_lahir">Tanggal Lahir</Label>
-                                        <Input id="tanggal_lahir" type="date" value={form.tanggal_lahir} onChange={e => setForm({...form, tanggal_lahir: e.target.value})} />
+                                        <Input id="tanggal_lahir" type="date" value={form.tanggal_lahir} onChange={e => setForm({...form, tanggal_lahir: e.target.value})} className={errors.tanggal_lahir ? 'border-red-500' : ''} />
+                                        {errors.tanggal_lahir && <p className="mt-1 text-xs text-red-500">{errors.tanggal_lahir}</p>}
                                     </div>
                                     <div>
                                         <Label htmlFor="jenis_kelamin">Jenis Kelamin</Label>
                                         <Select value={form.jenis_kelamin} onValueChange={v => setForm({...form, jenis_kelamin: v})}>
-                                            <SelectTrigger className="w-full"><SelectValue placeholder="Pilih" /></SelectTrigger>
+                                            <SelectTrigger className={`w-full ${errors.jenis_kelamin ? 'border-red-500' : ''}`}><SelectValue placeholder="Pilih" /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="L">Laki-laki</SelectItem>
                                                 <SelectItem value="P">Perempuan</SelectItem>
                                             </SelectContent>
                                         </Select>
+                                        {errors.jenis_kelamin && <p className="mt-1 text-xs text-red-500">{errors.jenis_kelamin}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -454,20 +544,24 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                                 <h4 className="text-sm font-semibold text-indigo-600 uppercase tracking-tight">Alamat & Asal Sekolah</h4>
                                 <div>
                                     <Label htmlFor="alamat">Alamat</Label>
-                                    <Textarea id="alamat" value={form.alamat} onChange={e => setForm({...form, alamat: e.target.value})} />
+                                    <Textarea id="alamat" value={form.alamat} onChange={e => setForm({...form, alamat: e.target.value})} className={errors.alamat ? 'border-red-500' : ''} />
+                                    {errors.alamat && <p className="mt-1 text-xs text-red-500">{errors.alamat}</p>}
                                 </div>
                                 <div className="grid grid-cols-3 gap-4">
                                     <div>
                                         <Label htmlFor="asal_sekolah">Asal Sekolah</Label>
-                                        <Input id="asal_sekolah" value={form.asal_sekolah} onChange={e => setForm({...form, asal_sekolah: e.target.value})} />
+                                        <Input id="asal_sekolah" value={form.asal_sekolah} onChange={e => setForm({...form, asal_sekolah: e.target.value})} className={errors.asal_sekolah ? 'border-red-500' : ''} />
+                                        {errors.asal_sekolah && <p className="mt-1 text-xs text-red-500">{errors.asal_sekolah}</p>}
                                     </div>
                                     <div>
                                         <Label htmlFor="npsn_sekolah_asal">NPSN Asal</Label>
-                                        <Input id="npsn_sekolah_asal" value={form.npsn_sekolah_asal} onChange={e => setForm({...form, npsn_sekolah_asal: e.target.value})} />
+                                        <Input id="npsn_sekolah_asal" value={form.npsn_sekolah_asal} onChange={e => setForm({...form, npsn_sekolah_asal: e.target.value})} className={errors.npsn_sekolah_asal ? 'border-red-500' : ''} />
+                                        {errors.npsn_sekolah_asal && <p className="mt-1 text-xs text-red-500">{errors.npsn_sekolah_asal}</p>}
                                     </div>
                                     <div>
                                         <Label htmlFor="tahun_lulus">Tahun Lulus</Label>
-                                        <Input id="tahun_lulus" value={form.tahun_lulus} onChange={e => setForm({...form, tahun_lulus: e.target.value})} placeholder="2024" />
+                                        <Input id="tahun_lulus" value={form.tahun_lulus} onChange={e => setForm({...form, tahun_lulus: e.target.value})} placeholder="2024" className={errors.tahun_lulus ? 'border-red-500' : ''} />
+                                        {errors.tahun_lulus && <p className="mt-1 text-xs text-red-500">{errors.tahun_lulus}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -477,19 +571,23 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <Label htmlFor="nama_orang_tua">Nama Orang Tua</Label>
-                                        <Input id="nama_orang_tua" value={form.nama_orang_tua} onChange={e => setForm({...form, nama_orang_tua: e.target.value})} />
+                                        <Input id="nama_orang_tua" value={form.nama_orang_tua} onChange={e => setForm({...form, nama_orang_tua: e.target.value})} className={errors.nama_orang_tua ? 'border-red-500' : ''} />
+                                        {errors.nama_orang_tua && <p className="mt-1 text-xs text-red-500">{errors.nama_orang_tua}</p>}
                                     </div>
                                     <div>
                                         <Label htmlFor="pekerjaan_orang_tua">Pekerjaan</Label>
-                                        <Input id="pekerjaan_orang_tua" value={form.pekerjaan_orang_tua} onChange={e => setForm({...form, pekerjaan_orang_tua: e.target.value})} />
+                                        <Input id="pekerjaan_orang_tua" value={form.pekerjaan_orang_tua} onChange={e => setForm({...form, pekerjaan_orang_tua: e.target.value})} className={errors.pekerjaan_orang_tua ? 'border-red-500' : ''} />
+                                        {errors.pekerjaan_orang_tua && <p className="mt-1 text-xs text-red-500">{errors.pekerjaan_orang_tua}</p>}
                                     </div>
                                     <div>
                                         <Label htmlFor="nomor_hp_orang_tua">No. HP / WhatsApp</Label>
-                                        <Input id="nomor_hp_orang_tua" value={form.nomor_hp_orang_tua} onChange={e => setForm({...form, nomor_hp_orang_tua: e.target.value})} />
+                                        <Input id="nomor_hp_orang_tua" value={form.nomor_hp_orang_tua} onChange={e => setForm({...form, nomor_hp_orang_tua: e.target.value})} className={errors.nomor_hp_orang_tua ? 'border-red-500' : ''} />
+                                        {errors.nomor_hp_orang_tua && <p className="mt-1 text-xs text-red-500">{errors.nomor_hp_orang_tua}</p>}
                                     </div>
                                     <div>
                                         <Label htmlFor="email_orang_tua">Email</Label>
-                                        <Input id="email_orang_tua" type="email" value={form.email_orang_tua} onChange={e => setForm({...form, email_orang_tua: e.target.value})} />
+                                        <Input id="email_orang_tua" type="email" value={form.email_orang_tua} onChange={e => setForm({...form, email_orang_tua: e.target.value})} className={errors.email_orang_tua ? 'border-red-500' : ''} />
+                                        {errors.email_orang_tua && <p className="mt-1 text-xs text-red-500">{errors.email_orang_tua}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -497,7 +595,9 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                                 <DialogClose asChild>
                                     <Button type="button" variant="outline">Batal</Button>
                                 </DialogClose>
-                                <Button type="submit">Simpan Perubahan</Button>
+                                <Button type="submit" disabled={processing}>
+                                    {processing ? 'Menyimpan...' : 'Simpan Perubahan'}
+                                </Button>
                             </DialogFooter>
                         </form>
                     </DialogContent>
