@@ -27,7 +27,7 @@ export function NavUser() {
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
-                            className="group rounded-xl border-2 border-slate-200/50 bg-gradient-to-r from-slate-50 to-white text-slate-700 shadow-sm transition-all hover:border-blue-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 hover:shadow-md data-[state=open]:border-blue-400 data-[state=open]:bg-gradient-to-r data-[state=open]:from-blue-50 data-[state=open]:to-indigo-50 data-[state=open]:shadow-lg"
+                            className="group rounded-xl border-2 border-slate-200/50 bg-gradient-to-r from-slate-50 to-white text-slate-700 shadow-sm transition-[color,box-shadow,border-color] hover:border-blue-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 hover:shadow-md data-[state=open]:border-blue-400 data-[state=open]:bg-gradient-to-r data-[state=open]:from-blue-50 data-[state=open]:to-indigo-50 data-[state=open]:shadow-lg"
                             data-test="sidebar-menu-button"
                         >
                             <UserInfo user={auth.user} />

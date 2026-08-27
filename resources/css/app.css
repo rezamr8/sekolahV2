@@ -137,7 +137,65 @@
         @apply border-border;
     }
 
+    html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+    }
+
     body {
         @apply bg-background text-foreground;
+        text-wrap: pretty;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        text-wrap: balance;
+    }
+
+    /* Prevent layout shift on dynamically-updating numbers */
+    [data-tabular] {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle image outline for consistent depth on any surfaced image */
+    img {
+        outline: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .dark img {
+        outline-color: rgba(255, 255, 255, 0.08);
+    }
+}
+
+/* ===== Print styles for raport ===== */
+.raport-page-break {
+    page-break-before: always;
+    break-before: page;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .raport-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .raport-page-break {
+        page-break-before: always;
+        break-before: page;
     }
 }

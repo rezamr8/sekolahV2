@@ -111,12 +111,39 @@ class PpdbRegistrationController extends Controller
         ]);
     }
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $registrations = PpdbRegistration::latest()->paginate(10);
+        $query = PpdbRegistration::query();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('registration_number', 'like', "%{$search}%")
+                    ->orWhere('nik', 'like', "%{$search}%")
+                    ->orWhere('nisn', 'like', "%{$search}%")
+                    ->orWhere('asal_sekolah', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status') && in_array($request->status, ['pending', 'verified', 'accepted', 'rejected'], true)) {
+            $query->where('status', $request->status);
+        }
+
+        $registrations = $query->latest()->paginate(10)->withQueryString();
+
+        $statusCounts = [
+            'all' => PpdbRegistration::count(),
+            'pending' => PpdbRegistration::where('status', 'pending')->count(),
+            'verified' => PpdbRegistration::where('status', 'verified')->count(),
+            'accepted' => PpdbRegistration::where('status', 'accepted')->count(),
+            'rejected' => PpdbRegistration::where('status', 'rejected')->count(),
+        ];
 
         return Inertia::render('ppdb/index', [
             'registrations' => $registrations,
+            'statusCounts' => $statusCounts,
+            'filters' => $request->only(['search', 'status']),
         ]);
     }
 

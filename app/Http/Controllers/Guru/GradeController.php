@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\Grade;
+use App\Models\Guru;
 use App\Models\Rombel;
 use App\Models\Schedule;
 use App\Models\Subject;
@@ -32,6 +33,10 @@ class GradeController extends Controller
 
     public function show(Rombel $rombel, Subject $subject, Request $request)
     {
+        $guru = $request->user()->guru;
+
+        $this->ensureGuruTeaches($guru, $rombel, $subject);
+
         $semester = $request->get('semester', 1);
         $type = $request->get('type', 'harian');
         $tahunAjaranId = TahunAjaran::where('is_active', true)->first()?->id;
@@ -61,6 +66,10 @@ class GradeController extends Controller
 
     public function store(Rombel $rombel, Subject $subject, Request $request)
     {
+        $guru = $request->user()->guru;
+
+        $this->ensureGuruTeaches($guru, $rombel, $subject);
+
         $request->validate([
             'semester' => ['required', 'integer', 'in:1,2'],
             'type' => ['required', 'string', 'in:harian,uts,uas'],
@@ -71,26 +80,49 @@ class GradeController extends Controller
             'grades.*.notes' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $guruId = auth()->user()->guru->id;
+        $guruId = $guru->id;
+        $semester = $request->input('semester');
+        $type = $request->input('type');
+        $tahunAjaranId = $request->input('tahun_ajaran_id');
 
-        foreach ($request->input('grades') as $gradeData) {
-            Grade::updateOrCreate(
-                [
-                    'siswa_id' => $gradeData['siswa_id'],
-                    'subject_id' => $subject->id,
-                    'rombel_id' => $rombel->id,
-                    'semester' => $request->input('semester'),
-                    'type' => $request->input('type'),
-                ],
-                [
-                    'guru_id' => $guruId,
-                    'score' => $gradeData['score'],
-                    'tahun_ajaran_id' => $request->input('tahun_ajaran_id'),
-                    'notes' => $gradeData['notes'] ?? null,
-                ]
-            );
-        }
+        // Batch upsert untuk performa lebih baik dibanding loop updateOrCreate per siswa.
+        $rows = array_map(fn ($gradeData) => [
+            'siswa_id' => $gradeData['siswa_id'],
+            'subject_id' => $subject->id,
+            'rombel_id' => $rombel->id,
+            'guru_id' => $guruId,
+            'type' => $type,
+            'score' => $gradeData['score'],
+            'semester' => $semester,
+            'tahun_ajaran_id' => $tahunAjaranId,
+            'notes' => $gradeData['notes'] ?? null,
+            'updated_at' => now(),
+            'created_at' => now(),
+        ], $request->input('grades'));
+
+        Grade::upsert(
+            $rows,
+            ['siswa_id', 'subject_id', 'rombel_id', 'semester', 'type'],
+            ['guru_id', 'score', 'tahun_ajaran_id', 'notes', 'updated_at']
+        );
 
         return redirect()->back()->with('success', 'Nilai berhasil disimpan.');
+    }
+
+    /**
+     * Pastikan guru yang sedang login benar-benar mengajar kombinasi
+     * rombongan belajar dan mata pelajaran tersebut.
+     */
+    private function ensureGuruTeaches(Guru $guru, Rombel $rombel, Subject $subject): void
+    {
+        $isTeaching = Schedule::query()
+            ->where('guru_id', $guru->id)
+            ->where('rombel_id', $rombel->id)
+            ->where('subject_id', $subject->id)
+            ->exists();
+
+        if (! $isTeaching) {
+            abort(403, 'Anda tidak mengajar mata pelajaran ini pada kelas tersebut.');
+        }
     }
 }

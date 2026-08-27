@@ -34,9 +34,15 @@ class ScheduleController extends Controller
 
         $schedules = [];
         if ($rombelId) {
-            $schedules = Schedule::with(['subject', 'guru.user'])
-                ->where('rombel_id', $rombelId)
-                ->get();
+            // Pastikan rombel yang diminta benar-benar milik tahun ajaran aktif,
+            // untuk mencegah akses jadwal tahun ajaran lain melalui manipulasi URL.
+            $rombelBelongsToActiveTahun = $rombels->contains('id', (int) $rombelId);
+
+            if ($rombelBelongsToActiveTahun) {
+                $schedules = Schedule::with(['subject', 'guru.user'])
+                    ->where('rombel_id', $rombelId)
+                    ->get();
+            }
         }
 
         $user = $request->user();

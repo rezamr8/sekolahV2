@@ -1,9 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
 import { BookOpen, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/page-header';
+import AppLayout from '@/layouts/app-layout';
 import { index as jurnalIndex } from '@/routes/admin/academic/jurnal';
+import type { BreadcrumbItem } from '@/types';
 
 interface Journal {
     id: number;
@@ -44,25 +45,12 @@ export default function AdminJurnalIndex({ journals, filters }: PageProps) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Jurnal KBM" />
 
-            <div className="space-y-6 md:space-y-8 w-full max-w-7xl mx-auto">
-                <div className="overflow-hidden rounded-3xl bg-white/80 backdrop-blur-xl shadow-2xl shadow-indigo-500/10 ring-1 ring-black/5">
-                    <div className="relative overflow-hidden bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 p-8">
-                        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-teal-500/5 to-cyan-500/5" />
-                        <div className="relative flex items-center justify-between">
-                            <div>
-                                <h1 className="text-4xl font-bold bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-                                    Jurnal KBM
-                                </h1>
-                                <p className="mt-2 text-lg text-slate-600">
-                                    Laporan kegiatan seluruh guru
-                                </p>
-                            </div>
-                            <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-lg shadow-emerald-500/30">
-                                <BookOpen className="h-7 w-7 text-white" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div className="flex h-full flex-col gap-6">
+                <PageHeader
+                    title="Jurnal KBM"
+                    description="Laporan kegiatan seluruh guru"
+                    icon={<BookOpen className="size-5" />}
+                />
 
                 <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap items-end gap-4">
                     <form method="get" action={jurnalIndex().url} className="flex flex-wrap items-end gap-4">

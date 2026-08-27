@@ -1,11 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
 import { Calendar, Clock, Users, CheckCircle, BookOpen, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/app-layout';
 import { index as jadwalIndex } from '@/routes/guru/jadwal';
 import { show as attendanceShow } from '@/routes/guru/jadwal/attendance';
 import { show as journalShow } from '@/routes/guru/jadwal/journal';
+import type { BreadcrumbItem } from '@/types';
 
 export default function GuruJadwalIndex({ schedules, date, dayName }: any) {
     const breadcrumbs: BreadcrumbItem[] = [
@@ -29,7 +29,7 @@ export default function GuruJadwalIndex({ schedules, date, dayName }: any) {
                                     Jadwal & KBM
                                 </h1>
                                 <p className="mt-2 text-lg text-slate-600">
-                                    Hari ini: <strong className="font-bold text-slate-800">{dayName}, {date}</strong>
+                                    Hari ini: <strong className="font-bold text-foreground">{dayName}, {date}</strong>
                                 </p>
                             </div>
                             <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 shadow-lg shadow-blue-500/30">
@@ -75,7 +75,7 @@ export default function GuruJadwalIndex({ schedules, date, dayName }: any) {
                         <div className="inline-flex items-center justify-center size-20 rounded-full bg-slate-100 mb-6 animate-pulse">
                             <Calendar className="h-10 w-10 text-slate-400" />
                         </div>
-                        <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Tidak Ada Jadwal Hari Ini</h2>
+                        <h2 className="text-2xl font-bold text-foreground tracking-tight">Tidak Ada Jadwal Hari Ini</h2>
                         <p className="mt-3 text-slate-500 text-lg max-w-sm mx-auto leading-relaxed">
                             Anda tidak memiliki jadwal mengajar pada <span className="font-bold text-slate-700">{dayName}</span>. 
                             Gunakan kalender di atas untuk melihat hari lainnya.
@@ -87,7 +87,7 @@ export default function GuruJadwalIndex({ schedules, date, dayName }: any) {
                             <div key={schedule.id} className="overflow-hidden flex flex-col rounded-3xl border-2 border-slate-200 bg-white shadow-xl shadow-slate-200/50 hover:border-indigo-300 transition-colors">
                                 <div className="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
                                     <div className="flex items-center justify-between">
-                                        <h3 className="font-bold text-slate-800 text-lg">
+                                        <h3 className="font-bold text-foreground text-lg">
                                             {schedule.subject.name}
                                         </h3>
                                         <span className="px-3 py-1 flex items-center gap-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">

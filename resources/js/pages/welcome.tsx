@@ -1,5 +1,4 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { dashboard, login, register, ppdb } from '@/routes';
 import { 
     BookOpen,
     Users,
@@ -27,6 +26,9 @@ import {
     CheckCircle2,
     ArrowUpRight
 } from 'lucide-react';
+import { dashboard, login, register } from '@/routes';
+import ppdb from '@/routes/ppdb';
+
 
 export default function Welcome({
     canRegister = true,
@@ -64,7 +66,7 @@ export default function Welcome({
                     <nav className="hidden items-center gap-1.5 lg:flex p-1 bg-slate-100/40 rounded-full border border-slate-200/30">
                         <NavMenuItem href="#hero">Beranda</NavMenuItem>
                         <NavMenuItem href="#layanan">Layanan</NavMenuItem>
-                        <NavMenuItem href={ppdb.create()} isLink highlight>PPDB</NavMenuItem>
+                        <NavMenuItem href={ppdb.create.url()} isLink highlight>PPDB</NavMenuItem>
                         <NavMenuItem href="#berita">Publikasi</NavMenuItem>
                     </nav>
 
@@ -128,11 +130,11 @@ export default function Welcome({
                                 
                                 <div className="mt-12 flex flex-wrap items-center gap-10 text-[12px] font-[900] uppercase tracking-[0.25em] text-slate-400">
                                     <span className="text-slate-300">POPULER:</span>
-                                    <Link href={ppdb.create()} className="flex items-center gap-3 text-blue-600 hover:text-blue-900 transition-colors group">
+                                    <Link href={ppdb.create.url()} className="flex items-center gap-3 text-blue-600 hover:text-blue-900 transition-colors group">
                                         <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                         DAFTAR PPDB 2026
                                     </Link>
-                                    <Link href={ppdb.checkStatus()} className="flex items-center gap-3 text-slate-700 hover:text-blue-600 transition-colors group">
+                                    <Link href={ppdb.checkStatus.url()} className="flex items-center gap-3 text-slate-700 hover:text-blue-600 transition-colors group">
                                         <ClipboardCheck className="h-5 w-5" />
                                         CEK STATUS
                                     </Link>
@@ -145,7 +147,7 @@ export default function Welcome({
                                     <div className="grid grid-cols-2 gap-4 h-full animate-float">
                                         <div className="bg-slate-50 rounded-3xl p-8 border border-slate-100 shadow-sm flex flex-col justify-end">
                                             <Award className="h-12 w-12 text-orange-500 mb-6" />
-                                            <span className="text-4xl font-[900] text-slate-800">98%</span>
+                                            <span className="text-4xl font-[900] text-foreground">98%</span>
                                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">Kelulusan</span>
                                         </div>
                                         <div className="bg-blue-600 rounded-[4rem] p-8 text-white shadow-2xl shadow-blue-600/30">
@@ -192,7 +194,7 @@ export default function Welcome({
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8">
                             {/* PPDB Featured Card */}
                             <div className="md:col-span-8 group cursor-pointer h-full">
-                                <Link href={ppdb.create()} className="flex flex-col md:flex-row overflow-hidden rounded-[3rem] bg-white border border-slate-200/60 shadow-xl shadow-slate-200/20 hover:shadow-2xl hover:shadow-blue-900/10 transition-all duration-500 h-full min-h-[400px]">
+                                <Link href={ppdb.create.url()} className="flex flex-col md:flex-row overflow-hidden rounded-[3rem] bg-white border border-slate-200/60 shadow-xl shadow-slate-200/20 hover:shadow-2xl hover:shadow-blue-900/10 transition-all duration-500 h-full min-h-[400px]">
                                     <div className="flex-1 p-14 flex flex-col justify-between">
                                         <div>
                                             <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-blue-50 text-blue-600 text-[12px] font-black uppercase tracking-widest mb-10">
@@ -224,7 +226,7 @@ export default function Welcome({
                                     icon={<ClipboardCheck className="h-6 w-6 text-orange-500" />}
                                     title="CEK STATUS"
                                     desc="Pantau hasil seleksi secara real-time."
-                                    href={ppdb.checkStatus()}
+                                    href={ppdb.checkStatus.url()}
                                     bg="bg-[#FCD34D]"
                                 />
                             </div>
@@ -240,7 +242,7 @@ export default function Welcome({
 
                             <div className="md:col-span-4 h-full">
                                 <BentoItem 
-                                    icon={<LayoutDashboard className="h-6 w-6 text-slate-800" />}
+                                    icon={<LayoutDashboard className="h-6 w-6 text-foreground" />}
                                     title="V-CLASS"
                                     desc="Pembelajaran daring & materi terpusat."
                                     bg="bg-white"
@@ -337,7 +339,7 @@ export default function Welcome({
                                 </div>
                                 
                                 <Link
-                                    href={ppdb.create()}
+                                    href={ppdb.create.url()}
                                     className="group relative inline-flex items-center gap-8 bg-white text-slate-950 px-16 py-10 rounded-full text-3xl font-[950] tracking-[-0.04em] hover:bg-orange-500 hover:text-white transition-all duration-500 active:scale-95 shadow-3xl shadow-white/5"
                                 >
                                     DAFTAR SEKARANG
@@ -394,6 +396,7 @@ export default function Welcome({
 
 function NavMenuItem({ href, children, highlight = false, isLink = false }: { href: string, children: React.ReactNode, highlight?: boolean, isLink?: boolean }) {
     const Component = isLink ? Link : 'a';
+
     return (
         <Component 
             href={href as any} 
@@ -410,7 +413,7 @@ function BentoItem({ icon, title, desc, href = "#", highlight = false, bg = "bg-
             href={href} 
             className={`flex flex-col justify-between p-12 rounded-[3.5rem] ${bg} border border-slate-200/40 shadow-xl shadow-slate-200/10 hover:shadow-2xl hover:shadow-slate-300/30 hover:-translate-y-2 transition-all duration-500 h-full group`}
         >
-            <div className={`mb-12 flex h-14 w-14 items-center justify-center rounded-2xl ${dark ? 'bg-white/10 text-white' : 'bg-slate-50 text-slate-800'} transition-all group-hover:scale-110 group-hover:rotate-3`}>
+            <div className={`mb-12 flex h-14 w-14 items-center justify-center rounded-2xl ${dark ? 'bg-white/10 text-white' : 'bg-slate-50 text-foreground'} transition-all group-hover:scale-110 group-hover:rotate-3`}>
                 {icon}
             </div>
             <div>

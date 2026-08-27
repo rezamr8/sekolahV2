@@ -4,7 +4,6 @@ import {
     CalendarClock,
     CalendarDays,
     FileText,
-    FolderGit2,
     GraduationCap,
     LayoutGrid,
     Library,
@@ -18,7 +17,6 @@ import {
     ArrowUpCircle,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Button } from '@/components/ui/button';
@@ -32,120 +30,143 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 
 type NavItemWithRoles = NavItem & { roles?: string[] };
 
-const allNavItems: NavItemWithRoles[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    {
-        title: 'PPDB',
-        href: '/admin/ppdb',
-        icon: Users,
-        roles: ['Super Admin', 'Panitia PPDB'],
-    },
-    {
-        title: 'Ranking Seleksi',
-        href: '/admin/ppdb/ranking',
-        icon: Trophy,
-        roles: ['Super Admin', 'Panitia PPDB'],
-    },
-    {
-        title: 'Tahun Ajaran',
-        href: '/admin/academic/tahun-ajaran',
-        icon: CalendarDays,
-        roles: ['Super Admin', 'Staf Akademik'],
-    },
-    {
-        title: 'Rombel',
-        href: '/admin/academic/rombel',
-        icon: School,
-        roles: ['Super Admin', 'Staf Akademik'],
-    },
-    {
-        title: 'Penempatan',
-        href: '/admin/academic/penempatan',
-        icon: UserPlus,
-        roles: ['Super Admin', 'Staf Akademik'],
-    },
-    {
-        title: 'Mata Pelajaran',
-        href: '/admin/academic/mata-pelajaran',
-        icon: Library,
-        roles: ['Super Admin', 'Staf Akademik'],
-    },
-    {
-        title: 'Jadwal',
-        href: '/admin/academic/jadwal',
-        icon: CalendarClock,
-        roles: ['Super Admin', 'Staf Akademik', 'Guru'],
-    },
-    {
-        title: 'Guru Inval',
-        href: '/admin/academic/guru-inval',
-        icon: User,
-        roles: ['Super Admin', 'Staf Akademik'],
-    },
-    {
-        title: 'Kenaikan & Rolling',
-        href: '/admin/academic/kenaikan-kelas',
-        icon: ArrowUpCircle,
-        roles: ['Super Admin', 'Staf Akademik'],
-    },
-    {
-        title: 'Data Guru',
-        href: '/admin/guru',
-        icon: GraduationCap,
-        roles: ['Super Admin', 'Staf Akademik'],
-    },
-    {
-        title: 'Data Siswa',
-        icon: User,
-        href: '/admin/siswa',
-        roles: ['Super Admin', 'Staf Akademik'],
-    },
-    {
-        title: 'Input Nilai',
-        icon: GraduationCap,
-        href: '/guru/grades',
-        roles: ['Guru'],
-    },
-    {
-        title: 'Jurnal KBM',
-        icon: BookOpen,
-        href: '/admin/academic/jurnal',
-        roles: ['Super Admin', 'Staf Akademik'],
-    },
-    {
-        title: 'Manajemen Rapor',
-        icon: FileText,
-        href: '/admin/academic/report-cards',
-        roles: ['Super Admin', 'Staf Akademik', 'Guru'],
-    },
-    {
-        title: 'Laporan Belajar',
-        icon: BookOpen,
-        href: '/siswa/report-cards',
-        roles: ['Siswa'],
-    },
-];
+const allNavItems: Record<string, NavItemWithRoles[]> = {
+    umum: [
+        {
+            title: 'Dashboard',
+            href: dashboard(),
+            icon: LayoutGrid,
+        },
+    ],
+    ppdb: [
+        {
+            title: 'PPDB',
+            href: '/admin/ppdb',
+            icon: Users,
+            roles: ['Super Admin', 'Panitia PPDB'],
+        },
+        {
+            title: 'Ranking Seleksi',
+            href: '/admin/ppdb/ranking',
+            icon: Trophy,
+            roles: ['Super Admin', 'Panitia PPDB'],
+        },
+    ],
+    master: [
+        {
+            title: 'Data Guru',
+            href: '/admin/guru',
+            icon: GraduationCap,
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+        {
+            title: 'Data Siswa',
+            icon: User,
+            href: '/admin/siswa',
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+    ],
+    akademik: [
+        {
+            title: 'Tahun Ajaran',
+            href: '/admin/academic/tahun-ajaran',
+            icon: CalendarDays,
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+        {
+            title: 'Semester',
+            href: '/admin/academic/semester',
+            icon: CalendarDays,
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+        {
+            title: 'Rombel',
+            href: '/admin/academic/rombel',
+            icon: School,
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+        {
+            title: 'Penempatan',
+            href: '/admin/academic/penempatan',
+            icon: UserPlus,
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+        {
+            title: 'Mata Pelajaran',
+            href: '/admin/academic/mata-pelajaran',
+            icon: Library,
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+        {
+            title: 'Jadwal',
+            href: '/admin/academic/jadwal',
+            icon: CalendarClock,
+            roles: ['Super Admin', 'Staf Akademik', 'Guru'],
+        },
+        {
+            title: 'Guru Inval',
+            href: '/admin/academic/guru-inval',
+            icon: User,
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+        {
+            title: 'Jurnal KBM',
+            icon: BookOpen,
+            href: '/admin/academic/jurnal',
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+        {
+            title: 'Kenaikan & Rolling',
+            href: '/admin/academic/kenaikan-kelas',
+            icon: ArrowUpCircle,
+            roles: ['Super Admin', 'Staf Akademik'],
+        },
+        {
+            title: 'Manajemen Rapor',
+            icon: FileText,
+            href: '/admin/academic/report-cards',
+            roles: ['Super Admin', 'Staf Akademik', 'Guru'],
+        },
+    ],
+    portal: [
+        {
+            title: 'Jadwal Mengajar',
+            href: '/guru/jadwal',
+            icon: CalendarClock,
+            roles: ['Guru'],
+        },
+        {
+            title: 'Input Nilai',
+            icon: GraduationCap,
+            href: '/guru/grades',
+            roles: ['Guru'],
+        },
+        {
+            title: 'Laporan Belajar',
+            icon: BookOpen,
+            href: '/siswa/report-cards',
+            roles: ['Siswa'],
+        },
+        {
+            title: 'Dashboard Orang Tua',
+            icon: Users,
+            href: '/orang-tua/dashboard',
+            roles: ['Orang Tua'],
+        },
+    ],
+};
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
+const groupLabels: Record<string, string> = {
+    umum: 'Umum',
+    ppdb: 'Penerimaan',
+    master: 'Data Induk',
+    akademik: 'Akademik',
+    portal: 'Portal',
+};
 
 export function AppSidebar() {
     const { auth } = usePage<any>().props;
@@ -153,35 +174,40 @@ export function AppSidebar() {
     const isImpersonating = user?.is_impersonating;
     const userRoles: string[] = user?.roles ?? [];
 
-    const mainNavItems: NavItem[] = allNavItems
-        .filter((item) => {
-            if (!item.roles) {
-                return true;
-            }
-            if (!item.roles.some((role) => userRoles.includes(role))) {
-                return false;
-            }
+    const mainNavGroups: NavGroup[] = Object.entries(allNavItems)
+        .map(([groupKey, items]) => ({
+            title: groupLabels[groupKey] ?? groupKey,
+            items: items
+                .filter((item) => {
+                    if (!item.roles) {
+                        return true;
+                    }
 
-            // Custom logic for Manajemen Rapor visibility
-            if (item.title === 'Manajemen Rapor' && userRoles.includes('Guru') && !userRoles.includes('Super Admin') && !userRoles.includes('Staf Akademik')) {
-                return !!user?.is_wali_kelas;
-            }
+                    if (!item.roles.some((role) => userRoles.includes(role))) {
+                        return false;
+                    }
 
-            return true;
-        })
-        .map((item) => {
-            // If user is ONLY a Guru (not Admin), redirect Jadwal to the teacher's daily view
-            if (item.title === 'Jadwal' && userRoles.includes('Guru') && !userRoles.includes('Super Admin') && !userRoles.includes('Staf Akademik')) {
-                return { ...item, href: '/guru/jadwal' };
-            }
-            return item;
-        });
+                    if (item.title === 'Manajemen Rapor' && userRoles.includes('Guru') && !userRoles.includes('Super Admin') && !userRoles.includes('Staf Akademik')) {
+                        return !!user?.is_wali_kelas;
+                    }
+
+                    return true;
+                })
+                .map((item) => {
+                    if (item.title === 'Jadwal' && userRoles.includes('Guru') && !userRoles.includes('Super Admin') && !userRoles.includes('Staf Akademik')) {
+                        return { ...item, href: '/guru/jadwal' };
+                    }
+
+                    return item;
+                }),
+        }))
+        .filter((group) => group.items.length > 0);
 
     return (
         <Sidebar
             collapsible="icon"
             variant="inset"
-            className="border-r border-white/40 bg-white/40 backdrop-blur-3xl shadow-xl shadow-blue-900/5"
+            className="bg-white/40 backdrop-blur-3xl shadow-xl shadow-blue-900/5"
         >
             <SidebarHeader className="border-b border-white/40 bg-transparent">
                 <SidebarMenu>
@@ -223,11 +249,10 @@ export function AppSidebar() {
                         </Button>
                     </div>
                 )}
-                <NavMain items={mainNavItems} />
+                <NavMain groups={mainNavGroups} />
             </SidebarContent>
 
             <SidebarFooter className="border-t border-white/40 bg-transparent">
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

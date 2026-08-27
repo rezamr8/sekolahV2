@@ -1,19 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
+import { BookOpen, CalendarDays, ClipboardCheck, School, FileText, Clock, CheckCircle, BarChart3 } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { BookOpen, CalendarDays, ClipboardCheck, GraduationCap, School, FileText, LayoutGrid, Clock, CheckCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
-export default function SiswaReportCardIndex({ reportCard, grades, attendanceRecap, filters }: any) {
+export default function SiswaReportCardIndex({ reportCard, gradeSummaries, attendanceRecap, filters, selectedSemester, overallAverage }: any) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Laporan Belajar', href: '/siswa/report-cards' },
     ];
-
-    const calculateAverage = (subjectGrades: any[]) => {
-        if (!subjectGrades || subjectGrades.length === 0) return 0;
-        const sum = subjectGrades.reduce((acc: number, grade: any) => acc + parseFloat(grade.score), 0);
-        return (sum / subjectGrades.length).toFixed(2);
-    };
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -22,7 +15,7 @@ export default function SiswaReportCardIndex({ reportCard, grades, attendanceRec
             <div className="space-y-8 md:space-y-10 w-full max-w-5xl mx-auto pb-20">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-4xl font-black text-slate-800 tracking-tight">Rapor Saya</h1>
+                        <h1 className="text-4xl font-black text-foreground tracking-tight">Rapor Saya</h1>
                         <p className="text-slate-500 text-lg font-medium">Laporan Hasil Belajar (LHB) per semester.</p>
                     </div>
                 </div>
@@ -61,7 +54,7 @@ export default function SiswaReportCardIndex({ reportCard, grades, attendanceRec
                                         <div className="p-3 bg-indigo-600 rounded-2xl text-white shadow-lg shadow-indigo-600/20">
                                             <BookOpen className="w-6 h-6" />
                                         </div>
-                                        <h2 className="text-xl font-bold text-slate-800 tracking-tight">Nilai Akademik</h2>
+                                        <h2 className="text-xl font-bold text-foreground tracking-tight">Nilai Akademik</h2>
                                     </div>
                                     <div className="size-10 flex items-center justify-center rounded-xl bg-green-50 text-green-600 border border-green-100">
                                         <CheckCircle className="w-5 h-5" />
@@ -77,11 +70,11 @@ export default function SiswaReportCardIndex({ reportCard, grades, attendanceRec
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-50">
-                                            {Object.entries(grades).map(([id, subjectGrades]: [string, any]) => (
-                                                <tr key={id} className="hover:bg-slate-50/50 transition-colors group">
+                                            {gradeSummaries.map((summary: any) => (
+                                                <tr key={summary.subject_id} className="hover:bg-slate-50/50 transition-colors group">
                                                     <td className="px-8 py-6">
-                                                        <div className="font-bold text-slate-800 text-lg group-hover:text-indigo-600 transition-colors">
-                                                            {subjectGrades[0].subject.name}
+                                                        <div className="font-bold text-foreground text-lg group-hover:text-indigo-600 transition-colors">
+                                                            {summary.subject_name}
                                                         </div>
                                                         <div className="text-xs text-slate-400 mt-1 uppercase tracking-widest font-semibold">
                                                             Pencapaian Kompetensi
@@ -89,7 +82,7 @@ export default function SiswaReportCardIndex({ reportCard, grades, attendanceRec
                                                     </td>
                                                     <td className="px-8 py-6 text-center">
                                                         <div className="inline-block px-5 py-2 rounded-2xl bg-indigo-50 text-indigo-700 font-black text-xl border border-indigo-100/50">
-                                                            {calculateAverage(subjectGrades)}
+                                                            {summary.final_score.toFixed(2)}
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -110,6 +103,7 @@ export default function SiswaReportCardIndex({ reportCard, grades, attendanceRec
                                     <div className="space-y-2">
                                         <div className="text-3xl font-black">{reportCard.rombel.tingkat} - {reportCard.rombel.name}</div>
                                         <div className="text-indigo-100 font-bold opacity-80">{reportCard.tahun_ajaran.name}</div>
+                                        {selectedSemester && <div className="text-sm text-indigo-100/80">{selectedSemester.name}</div>}
                                     </div>
                                     <div className="pt-6 border-t border-white/20 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
@@ -123,22 +117,35 @@ export default function SiswaReportCardIndex({ reportCard, grades, attendanceRec
 
                             <div className="overflow-hidden rounded-3xl border-2 border-slate-100 bg-white shadow-xl shadow-slate-200/50">
                                 <div className="p-8 border-b border-slate-50 flex items-center gap-4">
+                                    <div className="p-2 bg-emerald-100 rounded-xl text-emerald-600">
+                                        <BarChart3 className="w-5 h-5" />
+                                    </div>
+                                    <h2 className="text-lg font-bold text-foreground tracking-tight">Rata-rata Semester</h2>
+                                </div>
+                                <div className="p-8">
+                                    <div className="text-4xl font-black text-emerald-600">{overallAverage !== null && overallAverage !== undefined ? overallAverage.toFixed(2) : '0.00'}</div>
+                                    <p className="mt-2 text-sm text-slate-500">Dihitung dari bobot penilaian semester aktif.</p>
+                                </div>
+                            </div>
+
+                            <div className="overflow-hidden rounded-3xl border-2 border-slate-100 bg-white shadow-xl shadow-slate-200/50">
+                                <div className="p-8 border-b border-slate-50 flex items-center gap-4">
                                     <div className="p-2 bg-blue-100 rounded-xl text-blue-600">
                                         <CalendarDays className="w-5 h-5" />
                                     </div>
-                                    <h2 className="text-lg font-bold text-slate-800 tracking-tight">Rekap Absensi</h2>
+                                    <h2 className="text-lg font-bold text-foreground tracking-tight">Rekap Absensi</h2>
                                 </div>
                                 <div className="p-8 grid grid-cols-3 gap-4 text-center">
                                     <div className="space-y-1">
-                                        <div className="text-2xl font-black text-blue-600">{attendanceRecap['sakit'] || 0}</div>
+                                        <div className="text-2xl font-black text-blue-600">{attendanceRecap.sakit || 0}</div>
                                         <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Sakit</div>
                                     </div>
                                     <div className="space-y-1">
-                                        <div className="text-2xl font-black text-yellow-500">{attendanceRecap['izin'] || 0}</div>
+                                        <div className="text-2xl font-black text-yellow-500">{attendanceRecap.izin || 0}</div>
                                         <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Izin</div>
                                     </div>
                                     <div className="space-y-1">
-                                        <div className="text-2xl font-black text-red-500">{attendanceRecap['alfa'] || 0}</div>
+                                        <div className="text-2xl font-black text-red-500">{attendanceRecap.alpa || 0}</div>
                                         <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Alfa</div>
                                     </div>
                                 </div>
@@ -149,7 +156,7 @@ export default function SiswaReportCardIndex({ reportCard, grades, attendanceRec
                                     <div className="p-2 bg-purple-100 rounded-xl text-purple-600">
                                         <ClipboardCheck className="w-5 h-5" />
                                     </div>
-                                    <h2 className="text-lg font-bold text-slate-800 tracking-tight">Pesan Wali Kelas</h2>
+                                    <h2 className="text-lg font-bold text-foreground tracking-tight">Pesan Wali Kelas</h2>
                                 </div>
                                 <div className="p-8 italic text-slate-600 leading-relaxed font-medium">
                                     "{reportCard.catatan_wali_kelas || 'Tetap semangat dalam belajar dan tingkatkan terus prestasimu!'}"

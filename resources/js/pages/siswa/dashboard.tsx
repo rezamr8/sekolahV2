@@ -1,14 +1,14 @@
-import { useState, useEffect } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { BookOpen, Calendar, Clock, GraduationCap, AlertCircle, AlertTriangle, Home, Pencil, X, Save, UserCircle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard as siswaDashboard } from '@/routes/siswa';
 import type { BreadcrumbItem } from '@/types';
-import { BookOpen, Calendar, Clock, GraduationCap, AlertCircle, AlertTriangle, Home, Pencil, X, Save, UserCircle } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -130,7 +130,9 @@ export default function SiswaDashboard({ rombel, schedules, siswa, activeReportC
         if (!acc[schedule.day]) {
             acc[schedule.day] = [];
         }
+
         acc[schedule.day].push(schedule);
+
         return acc;
     }, {} as Record<string, Schedule[]>);
 
@@ -409,7 +411,7 @@ export default function SiswaDashboard({ rombel, schedules, siswa, activeReportC
                     <div>
                         <div className="mb-8 flex items-center justify-between">
                             <div>
-                                <h2 className="text-2xl font-bold text-slate-800">Kelas {rombel.tingkat} - {rombel.name}</h2>
+                                <h2 className="text-2xl font-bold text-foreground">Kelas {rombel.tingkat} - {rombel.name}</h2>
                                 <p className="text-slate-500">Jadwal pelajaran aktif</p>
                             </div>
                         </div>
@@ -417,12 +419,15 @@ export default function SiswaDashboard({ rombel, schedules, siswa, activeReportC
                         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {daysOrder.map((day) => {
                                 const daySchedules = groupedSchedules[day];
-                                if (!daySchedules || daySchedules.length === 0) return null;
+
+                                if (!daySchedules || daySchedules.length === 0) {
+return null;
+}
 
                                 return (
                                     <div key={day} className="overflow-hidden rounded-3xl border-2 border-slate-200 bg-white shadow-xl shadow-slate-200/50">
                                         <div className="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
-                                            <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                                            <h3 className="font-bold text-foreground flex items-center gap-2">
                                                 <Calendar className="h-5 w-5 text-indigo-500" />
                                                 {day}
                                             </h3>

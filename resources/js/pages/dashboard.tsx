@@ -1,7 +1,4 @@
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { dashboard } from '@/routes';
-import type { BreadcrumbItem } from '@/types';
 import {
     Users,
     UserPlus,
@@ -18,6 +15,10 @@ import {
     Home,
     UserCircle,
 } from 'lucide-react';
+import { PageHeader } from '@/components/page-header';
+import AppLayout from '@/layouts/app-layout';
+import { dashboard } from '@/routes';
+import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -31,30 +32,13 @@ export default function Dashboard() {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
 
-            <div className="space-y-8 md:space-y-10 w-full max-w-7xl mx-auto">
+            <div className="flex h-full flex-col gap-6">
                 {/* Header Section */}
-                    <div className="overflow-hidden rounded-3xl bg-white/80 backdrop-blur-xl shadow-2xl shadow-indigo-500/10 ring-1 ring-black/5">
-                        <div className="relative overflow-hidden bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 p-8">
-                            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-indigo-500/5 to-purple-500/5" />
-                            <div className="relative">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                                            Dashboard Sekolah
-                                        </h1>
-                                        <p className="mt-2 text-lg text-slate-600">
-                                            Selamat datang di sistem manajemen sekolah
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 shadow-lg shadow-blue-500/30">
-                                            <Home className="h-6 w-6 text-white" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <PageHeader
+                    title="Dashboard Sekolah"
+                    description="Selamat datang di sistem manajemen sekolah"
+                    icon={<Home className="size-5" />}
+                />
 
                     {/* Quick Stats */}
                     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

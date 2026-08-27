@@ -1,9 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
 import { BookOpen, Users, GraduationCap, ChevronRight } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
 import { index as gradesIndex } from '@/routes/guru/grades';
 import { show as gradesShow } from '@/routes/guru/grades';
+import type { BreadcrumbItem } from '@/types';
 
 export default function GuruGradesIndex({ schedules }: any) {
     const breadcrumbs: BreadcrumbItem[] = [
@@ -55,7 +55,7 @@ export default function GuruGradesIndex({ schedules }: any) {
                                 </div>
 
                                 <div className="space-y-1">
-                                    <h3 className="text-xl font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">
+                                    <h3 className="text-xl font-bold text-foreground group-hover:text-indigo-600 transition-colors">
                                         {schedule.subject.name}
                                     </h3>
                                     <div className="flex items-center gap-2 text-sm text-slate-500">

@@ -1,12 +1,13 @@
 import { Head, useForm, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
 import { BookOpen, Users, GraduationCap, ChevronLeft, Save, AlertTriangle } from 'lucide-react';
+import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PageHeader } from '@/components/page-header';
+import AppLayout from '@/layouts/app-layout';
 import { index as gradesIndex } from '@/routes/guru/grades';
 import { store as gradesStore } from '@/routes/guru/grades';
-import { FormEvent } from 'react';
+import type { BreadcrumbItem } from '@/types';
 
 export default function GuruGradesForm({ rombel, subject, siswas, grades, filters, tahunAjaranId }: any) {
     const breadcrumbs: BreadcrumbItem[] = [
@@ -49,14 +50,16 @@ export default function GuruGradesForm({ rombel, subject, siswas, grades, filter
             <Head title={`Input Nilai ${subject.name} - ${rombel.tingkat} ${rombel.name}`} />
 
             <div className="space-y-8 md:space-y-10 w-full max-w-5xl mx-auto pb-20">
-                <div className="flex items-center gap-4">
-                    <Link href={gradesIndex().url} className="p-2 border rounded-full hover:bg-slate-100 transition-colors bg-white shadow-sm">
-                        <ChevronLeft className="w-5 h-5 text-slate-600" />
+                <div className="flex items-center gap-3">
+                    <Link href={gradesIndex().url} className="flex size-9 shrink-0 items-center justify-center rounded-full border bg-white shadow-sm transition-[background-color] hover:bg-slate-100">
+                        <ChevronLeft className="size-4 text-slate-600" />
                     </Link>
-                    <div>
-                        <h1 className="text-3xl font-bold text-slate-800">{subject.name}</h1>
-                        <p className="text-slate-500 text-lg">Kelas {rombel.tingkat} - {rombel.name}</p>
-                    </div>
+                    <PageHeader
+                        title={subject.name}
+                        description={`Kelas ${rombel.tingkat} - ${rombel.name}`}
+                        icon={<GraduationCap className="size-5" />}
+                        className="flex-1"
+                    />
                 </div>
 
                 <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50">
@@ -97,7 +100,7 @@ export default function GuruGradesForm({ rombel, subject, siswas, grades, filter
                             <div className="p-2 bg-indigo-100 rounded-xl text-indigo-600">
                                 <Users className="w-5 h-5" />
                             </div>
-                            <h2 className="text-lg font-bold text-slate-800">Daftar Siswa</h2>
+                            <h2 className="text-lg font-bold text-foreground">Daftar Siswa</h2>
                         </div>
                         <div className="px-4 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-widest border border-slate-200">
                             {siswas.length} Siswa
@@ -118,7 +121,7 @@ export default function GuruGradesForm({ rombel, subject, siswas, grades, filter
                                     {siswas.map((siswa: any, index: number) => (
                                         <tr key={siswa.id} className="hover:bg-slate-50/50 transition-colors">
                                             <td className="px-8 py-4">
-                                                <div className="font-bold text-slate-800">{siswa.user.name}</div>
+                                                <div className="font-bold text-foreground">{siswa.user.name}</div>
                                                 <div className="text-xs text-slate-400 font-mono tracking-wider">{siswa.nis}</div>
                                             </td>
                                             <td className="px-8 py-4">

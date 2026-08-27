@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     User,
@@ -20,13 +19,15 @@ import {
     X,
     AlertTriangle,
 } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { PageHeader } from '@/components/page-header';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 
@@ -165,7 +166,7 @@ export default function Show({ siswa }: { siswa: Siswa }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`Profil Siswa - ${siswa.user.name}`} />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-8">
+            <div className="flex h-full flex-1 flex-col gap-6">
                 {/* Flash Notification */}
                 {notification && (
                     <div
@@ -188,26 +189,24 @@ export default function Show({ siswa }: { siswa: Siswa }) {
                         </button>
                     </div>
                 )}
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div className="flex items-center gap-4">
-                        <Button variant="outline" size="icon" asChild className="h-9 w-9">
-                            <Link href="/admin/siswa">
-                                <ArrowLeft className="h-4 w-4" />
-                            </Link>
-                        </Button>
-                        <div>
-                            <h1 className="text-3xl font-bold tracking-tight text-foreground">
-                                Profil Siswa
-                            </h1>
-                            <p className="text-muted-foreground">
-                                Informasi detail mengenai data akademik dan personal siswa.
-                            </p>
-                        </div>
-                    </div>
-                    <Button onClick={() => setDialogOpen(true)} variant="outline" size="sm">
-                        <Pencil className="mr-2 h-4 w-4" />
-                        Edit Profil
+                <div className="flex items-center gap-3">
+                    <Button variant="outline" size="icon" asChild className="size-9 shrink-0">
+                        <Link href="/admin/siswa">
+                            <ArrowLeft className="size-4" />
+                        </Link>
                     </Button>
+                    <PageHeader
+                        title="Profil Siswa"
+                        description="Informasi detail mengenai data akademik dan personal siswa."
+                        icon={<User className="size-5" />}
+                        className="flex-1"
+                        actions={
+                            <Button onClick={() => setDialogOpen(true)} variant="outline" size="sm">
+                                <Pencil className="size-4" />
+                                Edit Profil
+                            </Button>
+                        }
+                    />
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-3">

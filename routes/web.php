@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Academic\GradeController as AdminGradeController;
 use App\Http\Controllers\Guru\AttendanceController;
 use App\Http\Controllers\Guru\GradeController;
 use App\Http\Controllers\Guru\JadwalHarianController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\PpdbRegistrationController;
 use App\Http\Controllers\RombelController;
 use App\Http\Controllers\RombelSiswaController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
 use App\Http\Controllers\Siswa\ProfileController;
 use App\Http\Controllers\Siswa\ReportCardController;
@@ -99,6 +101,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/admin/academic/tahun-ajaran/{tahunAjaran}/toggle-active', [TahunAjaranController::class, 'toggleActive'])->name('admin.academic.tahun-ajaran.toggle-active');
         Route::delete('/admin/academic/tahun-ajaran/{tahunAjaran}', [TahunAjaranController::class, 'destroy'])->name('admin.academic.tahun-ajaran.destroy');
 
+        // Semester routes
+        Route::get('/admin/academic/semester', [SemesterController::class, 'index'])->name('admin.academic.semester.index');
+        Route::post('/admin/academic/semester', [SemesterController::class, 'store'])->name('admin.academic.semester.store');
+        Route::put('/admin/academic/semester/{semester}', [SemesterController::class, 'update'])->name('admin.academic.semester.update');
+        Route::post('/admin/academic/semester/{semester}/toggle-active', [SemesterController::class, 'toggleActive'])->name('admin.academic.semester.toggle-active');
+        Route::delete('/admin/academic/semester/{semester}', [SemesterController::class, 'destroy'])->name('admin.academic.semester.destroy');
+
         // Rombel routes
         Route::get('/admin/academic/rombel', [RombelController::class, 'index'])->name('admin.academic.rombel.index');
         Route::get('/admin/academic/rombel/{rombel}', [RombelController::class, 'show'])->name('admin.academic.rombel.show');
@@ -139,8 +148,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:Super Admin|Staf Akademik|Guru'])->group(function () {
         Route::get('/admin/academic/report-cards', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'index'])->name('admin.academic.report-cards.index');
         Route::get('/admin/academic/report-cards/{rombel}', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'listStudents'])->name('admin.academic.report-cards.students');
+        Route::get('/admin/academic/report-cards/{rombel}/print', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'printClass'])->name('admin.academic.report-cards.print-class');
         Route::get('/admin/academic/report-cards/{rombel}/{siswa}', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'show'])->name('admin.academic.report-cards.show');
+        Route::get('/admin/academic/report-cards/{rombel}/{siswa}/print', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'print'])->name('admin.academic.report-cards.print');
         Route::patch('/admin/academic/report-cards/{siswa}', [App\Http\Controllers\Admin\Academic\ReportCardController::class, 'update'])->name('admin.academic.report-cards.update');
+    });
+
+    // Admin Grade Override (Super Admin, Staf Akademik only)
+    Route::middleware(['role:Super Admin|Staf Akademik'])->group(function () {
+        Route::patch('/admin/academic/grades/{grade}', [AdminGradeController::class, 'update'])->name('admin.academic.grades.update');
     });
 
     // Jadwal view (Super Admin, Staf Akademik, Guru)

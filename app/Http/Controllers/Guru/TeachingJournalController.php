@@ -13,6 +13,11 @@ class TeachingJournalController extends Controller
     public function show(Schedule $schedule, Request $request)
     {
         $date = $request->get('date', now()->format('Y-m-d'));
+        $guru = $request->user()->guru;
+
+        if (! $schedule->isTaughtBy($guru, $date)) {
+            abort(403, 'Anda tidak memiliki akses untuk jurnal kelas ini.');
+        }
 
         $schedule->load('rombel', 'subject');
 
@@ -29,8 +34,7 @@ class TeachingJournalController extends Controller
             ]);
         }
 
-        $guruId = auth()->user()->guru->id;
-        $isInval = $guruId !== $schedule->guru_id;
+        $isInval = (int) $guru->id !== (int) $schedule->guru_id;
 
         return Inertia::render('guru/journal/form', [
             'schedule' => $schedule,
@@ -49,16 +53,22 @@ class TeachingJournalController extends Controller
             'photos.*' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
         ]);
 
-        $guruId = auth()->user()->guru->id;
-        $isInval = $guruId !== $schedule->guru_id;
+        $guru = $request->user()->guru;
+        $date = $request->input('date');
+
+        if (! $schedule->isTaughtBy($guru, $date)) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $isInval = (int) $guru->id !== (int) $schedule->guru_id;
 
         $journal = TeachingJournal::updateOrCreate(
             [
                 'schedule_id' => $schedule->id,
-                'date' => $request->input('date'),
+                'date' => $date,
             ],
             [
-                'guru_id' => $guruId,
+                'guru_id' => $guru->id,
                 'topic' => $request->input('topic'),
                 'description' => $request->input('description'),
                 'is_inval' => $isInval,

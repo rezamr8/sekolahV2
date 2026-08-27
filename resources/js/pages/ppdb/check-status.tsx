@@ -1,8 +1,8 @@
 import { Head, useForm, Link } from '@inertiajs/react';
-import { Search, CheckCircle2, AlertCircle, ArrowLeft, Send, School, Sparkles, ClipboardCheck, Info, MapPin, User, GraduationCap } from 'lucide-react';
+import { Search, CheckCircle2, AlertCircle, ArrowLeft, School, Sparkles, ClipboardCheck, Info, GraduationCap, Phone, Mail } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 
 interface Registration {
     id: number;
@@ -36,6 +36,7 @@ export default function CheckStatus({ registration, isSelective, filters }: Prop
 
     const handleUpdateScore = (e: React.FormEvent) => {
         e.preventDefault();
+
         if (registration) {
             updateScore(`/ppdb/update-score/${registration.id}`);
         }
@@ -137,6 +138,7 @@ export default function CheckStatus({ registration, isSelective, filters }: Prop
                                     <div className={`flex h-24 w-24 items-center justify-center rounded-[2rem] shadow-xl ${getStatusConfig(registration.status).color} text-white`}>
                                         {(() => {
                                             const Icon = getStatusConfig(registration.status).icon;
+
                                             return <Icon className="h-10 w-10" />;
                                         })()}
                                     </div>
@@ -247,7 +249,7 @@ function InfoCard({ icon, title, value }: any) {
                 {icon}
             </div>
             <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-2 block">{title}</span>
-            <span className="text-xs font-black text-slate-800 uppercase tracking-widest">{value}</span>
+            <span className="text-xs font-black text-foreground uppercase tracking-widest">{value}</span>
         </div>
     );
 }

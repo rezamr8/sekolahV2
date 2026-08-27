@@ -24,7 +24,8 @@ import {
     Search,
     MapPin,
     CheckCircle2,
-    Shield
+    Shield,
+    Clock
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import type { FormEventHandler } from 'react';
@@ -72,6 +73,7 @@ export default function Create() {
     // Load draft from localStorage on mount
     useEffect(() => {
         const savedDraft = localStorage.getItem('ppdb_draft');
+
         if (savedDraft) {
             try {
                 const draft = JSON.parse(savedDraft);
@@ -88,6 +90,7 @@ export default function Create() {
                         setData(key as keyof typeof data, draft[key]);
                     }
                 });
+
                 // Restore step
                 if (draft.currentStep) {
                     setCurrentStep(draft.currentStep);
@@ -151,6 +154,7 @@ export default function Create() {
         } else {
             setFilePreviews((prev) => {
                 const { [field]: _, ...rest } = prev;
+
                 return rest;
             });
         }
@@ -163,15 +167,27 @@ export default function Create() {
     const handleNext = () => {
         if (currentStep === 'student') {
             const requiredFields = ['name', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'nik', 'alamat'] as const;
-            if (requiredFields.some(f => !data[f])) return alert('Harap lengkapi semua isian wajib pada Data Diri');
+
+            if (requiredFields.some(f => !data[f])) {
+return alert('Harap lengkapi semua isian wajib pada Data Diri');
+}
+
             setCurrentStep('parent');
         } else if (currentStep === 'parent') {
             const requiredFields = ['nama_orang_tua', 'telepon'] as const;
-            if (requiredFields.some(f => !data[f])) return alert('Harap lengkapi semua isian wajib pada Data Orang Tua');
+
+            if (requiredFields.some(f => !data[f])) {
+return alert('Harap lengkapi semua isian wajib pada Data Orang Tua');
+}
+
             setCurrentStep('school');
         } else if (currentStep === 'school') {
             const requiredFields = ['asal_sekolah', 'tahun_lulus'] as const;
-            if (requiredFields.some(f => !data[f])) return alert('Harap lengkapi semua isian wajib pada Riwayat Sekolah');
+
+            if (requiredFields.some(f => !data[f])) {
+return alert('Harap lengkapi semua isian wajib pada Riwayat Sekolah');
+}
+
             setCurrentStep('documents');
         } else if (currentStep === 'documents') {
             setCurrentStep('confirmation');
@@ -185,7 +201,10 @@ export default function Create() {
             documents: 'school',
             confirmation: 'documents',
         };
-        if (stepMap[currentStep]) setCurrentStep(stepMap[currentStep]);
+
+        if (stepMap[currentStep]) {
+setCurrentStep(stepMap[currentStep]);
+}
     };
 
     const submit: FormEventHandler = (e) => {
@@ -223,6 +242,7 @@ export default function Create() {
                         {steps.map((s, idx) => {
                             const isCompleted = idx < currentStepIndex;
                             const isActive = s.id === currentStep;
+
                             return (
                                 <div key={s.id} className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                                     <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-300 ${isActive ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/10 scale-105' : isCompleted ? 'bg-green-50 text-green-600' : 'text-slate-400'}`}>
@@ -248,7 +268,7 @@ export default function Create() {
 
             <main className="mx-auto max-w-5xl px-6 py-12 lg:py-16">
                 <div className="grid lg:grid-cols-12 gap-12 items-start">
-                    
+
                     {/* Form Side */}
                     <div className="lg:col-span-8">
                         <div className="mb-12">
@@ -340,7 +360,7 @@ export default function Create() {
     );
 }
 
-{/* Refined Form Parts */}
+{/* Refined Form Parts */ }
 
 function StudentForm({ data, setData, errors }: any) {
     return (
@@ -580,7 +600,7 @@ function ConfirmationReview({ data, filePreviews }: any) {
                     ]} />
                 </div>
             </div>
-            
+
             <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 mt-1">
                     <Info className="size-5 text-orange-500" />
@@ -593,7 +613,7 @@ function ConfirmationReview({ data, filePreviews }: any) {
     );
 }
 
-{/* Shared Premium Elements */}
+{/* Shared Premium Elements */ }
 
 function PremiumInput({ id, label, icon, error, ...props }: any) {
     return (

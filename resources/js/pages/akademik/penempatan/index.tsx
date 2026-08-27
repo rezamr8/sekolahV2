@@ -10,20 +10,21 @@ import {
     UserCircle,
     ClipboardList
 } from 'lucide-react';
+import { useState, useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { 
-    Select, 
-    SelectContent, 
-    SelectItem, 
-    SelectTrigger, 
-    SelectValue 
-} from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { PageHeader } from '@/components/page-header';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue
+} from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { useState, useMemo } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -105,11 +106,13 @@ export default function Index({
     const handleAssign = () => {
         if (!data.rombel_id) {
             alert('Pilih Rombel terlebih dahulu.');
+
             return;
         }
 
         if (selectedSiswaIds.length === 0) {
             alert('Pilih minimal satu siswa.');
+
             return;
         }
 
@@ -143,17 +146,12 @@ export default function Index({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Penempatan Siswa Baru" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-8">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-                            Penempatan Siswa Baru
-                        </h1>
-                        <p className="text-gray-600">
-                            Tempatkan siswa yang sudah diterima (Accepted) ke dalam Rombel untuk tahun ajaran <span className="font-bold text-blue-600">{activeTahunAjaran?.name}</span>.
-                        </p>
-                    </div>
-                </div>
+            <div className="flex h-full flex-1 flex-col gap-6">
+                <PageHeader
+                    title="Penempatan Siswa Baru"
+                    description={`Tempatkan siswa yang sudah diterima (Accepted) ke dalam Rombel untuk tahun ajaran ${activeTahunAjaran?.name || ''}.`}
+                    icon={<UserPlus className="size-5" />}
+                />
 
                 <div className="grid gap-6 lg:grid-cols-4">
                     {/* Toolbar / Assignment Control */}
@@ -209,7 +207,7 @@ export default function Index({
                             <div className="w-full overflow-auto text-sm">
                                 <table className="w-full border-collapse">
                                     <thead>
-                                        <tr className="bg-gray-50 text-left font-semibold text-gray-600">
+                                        <tr className="bg-gray-50 text-left font-semibold text-muted-foreground">
                                             <th className="px-6 py-4 w-12">
                                                 <Checkbox 
                                                     checked={selectedSiswaIds.length > 0 && selectedSiswaIds.length === filteredSiswas.length}
@@ -236,11 +234,11 @@ export default function Index({
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-3">
-                                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600">
+                                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-muted-foreground">
                                                             <UserCircle className="h-6 w-6" />
                                                         </div>
                                                         <div className="flex flex-col">
-                                                            <span className="font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                                                            <span className="font-bold text-foreground group-hover:text-blue-600 transition-colors">
                                                                 {siswa.user.name}
                                                             </span>
                                                             <span className="text-xs font-mono text-gray-500">
@@ -249,7 +247,7 @@ export default function Index({
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 italic text-gray-600">
+                                                <td className="px-6 py-4 italic text-muted-foreground">
                                                     {siswa.registration.asal_sekolah}
                                                 </td>
                                                 <td className="px-6 py-4">

@@ -148,11 +148,14 @@ export default function Edit({ registration }: { registration: any }) {
             if (emptyField) {
                 // Focus on the first empty field
                 const input = document.getElementById(emptyField);
+
                 if (input) {
                     input.focus();
                 }
+
                 return;
             }
+
             setCurrentStep('parent');
         } else if (currentStep === 'parent') {
             // Required fields for parent step
@@ -164,11 +167,14 @@ export default function Edit({ registration }: { registration: any }) {
 
             if (emptyField) {
                 const input = document.getElementById(emptyField);
+
                 if (input) {
                     input.focus();
                 }
+
                 return;
             }
+
             setCurrentStep('school');
         } else if (currentStep === 'school') {
             // Required fields for school step
@@ -180,11 +186,14 @@ export default function Edit({ registration }: { registration: any }) {
 
             if (emptyField) {
                 const input = document.getElementById(emptyField);
+
                 if (input) {
                     input.focus();
                 }
+
                 return;
             }
+
             setCurrentStep('documents');
         } else if (currentStep === 'documents') {
             setCurrentStep('confirmation');
@@ -220,6 +229,7 @@ export default function Edit({ registration }: { registration: any }) {
                 };
                 
                 let errorStep: Step | null = null;
+
                 for (const [step, fields] of Object.entries(stepsWithFields)) {
                     if (fields.some((field) => errs[field])) {
                         errorStep = step as Step;
@@ -293,6 +303,7 @@ export default function Edit({ registration }: { registration: any }) {
                     </Label>
                     <div className="relative" onClick={() => {
                         const input = document.getElementById('tanggal_lahir') as HTMLInputElement;
+
                         if (input) {
                             input.showPicker();
                         }

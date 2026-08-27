@@ -13,10 +13,10 @@ class AttendanceController extends Controller
     public function show(Schedule $schedule, Request $request)
     {
         $date = $request->get('date', now()->format('Y-m-d'));
+        $guru = $request->user()->guru;
 
-        // Pastikan jadwal ini milik guru yang sedang login
-        // Di fase selanjutnya bisa ditambahkan logic untuk Inval
-        if ($schedule->guru_id !== auth()->user()->guru->id) {
+        // Guru utama atau guru pengganti (inval) untuk tanggal tersebut boleh akses.
+        if (! $schedule->isTaughtBy($guru, $date)) {
             abort(403, 'Anda tidak memiliki akses untuk mengisi absen kelas ini.');
         }
 
@@ -55,26 +55,32 @@ class AttendanceController extends Controller
         ]);
 
         $date = $request->input('date');
-        $guruId = auth()->user()->guru->id;
+        $guru = $request->user()->guru;
 
-        if ($schedule->guru_id !== $guruId) {
+        if (! $schedule->isTaughtBy($guru, $date)) {
             abort(403, 'Akses ditolak.');
         }
 
-        foreach ($request->input('students') as $student) {
-            Attendance::updateOrCreate(
-                [
-                    'schedule_id' => $schedule->id,
-                    'siswa_id' => $student['id'],
-                    'date' => $date,
-                ],
-                [
-                    'guru_id' => $guruId,
-                    'status' => $student['status'],
-                    'notes' => $student['notes'],
-                ]
-            );
-        }
+        // Catat guru yang benar-benar mengisi absen (bisa guru utama atau pengganti).
+        $guruId = $guru->id;
+
+        // Batch upsert untuk performa lebih baik dibanding loop updateOrCreate per siswa.
+        $rows = array_map(fn ($student) => [
+            'schedule_id' => $schedule->id,
+            'guru_id' => $guruId,
+            'siswa_id' => $student['id'],
+            'date' => $date,
+            'status' => $student['status'],
+            'notes' => $student['notes'],
+            'updated_at' => now(),
+            'created_at' => now(),
+        ], $request->input('students'));
+
+        Attendance::upsert(
+            $rows,
+            ['schedule_id', 'siswa_id', 'date'],
+            ['guru_id', 'status', 'notes', 'updated_at']
+        );
 
         return redirect()->back()->with('success', 'Absensi berhasil disimpan.');
     }

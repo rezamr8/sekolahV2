@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, UserCircle, Save, Power, GraduationCap } from 'lucide-react';
 import type { FormEventHandler } from 'react';
 import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,26 +31,26 @@ export default function Show({ guru, subjects }: { guru: any; subjects: { id: nu
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Detail Guru" />
-            <div className="flex h-full flex-col p-4 md:p-8">
+            <div className="flex h-full flex-col">
                 <div className="mx-auto w-full max-w-5xl space-y-6">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-4">
-                            <Button variant="outline" size="icon" asChild className="rounded-full">
-                                <Link href="/admin/guru">
-                                    <ArrowLeft className="h-4 w-4" />
-                                </Link>
-                            </Button>
-                            <div>
-                                <h1 className="text-2xl font-bold tracking-tight">Detail Guru</h1>
-                                <p className="text-sm text-muted-foreground">Kelola informasi profil dan tugas mengajar guru.</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                             <div className={`flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium ${data.is_active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30' : 'bg-red-100 text-red-700 dark:bg-red-900/30'}`}>
-                                <div className={`h-1.5 w-1.5 rounded-full ${data.is_active ? 'bg-emerald-500' : 'bg-red-500'}`} />
-                                {data.is_active ? 'Akun Aktif' : 'Non-aktif'}
-                            </div>
-                        </div>
+                    <div className="flex items-center gap-3">
+                        <Button variant="outline" size="icon" asChild className="size-9 shrink-0">
+                            <Link href="/admin/guru">
+                                <ArrowLeft className="size-4" />
+                            </Link>
+                        </Button>
+                        <PageHeader
+                            title="Detail Guru"
+                            description="Kelola informasi profil dan tugas mengajar guru."
+                            icon={<GraduationCap className="size-5" />}
+                            className="flex-1"
+                            actions={
+                                <div className={`flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium ${data.is_active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30' : 'bg-red-100 text-red-700 dark:bg-red-900/30'}`}>
+                                    <div className={`h-1.5 w-1.5 rounded-full ${data.is_active ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                                    {data.is_active ? 'Akun Aktif' : 'Non-aktif'}
+                                </div>
+                            }
+                        />
                     </div>
 
                     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-3">

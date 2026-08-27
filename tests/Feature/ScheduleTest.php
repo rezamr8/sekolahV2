@@ -38,7 +38,6 @@ function createScheduleFixtures(TahunAjaran $tahunAjaran): array
     $guru = Guru::create([
         'user_id' => $guruUser->id,
         'nip' => '1980'.rand(10000000, 99999999),
-        'specialization' => 'Test',
         'is_active' => true,
     ]);
 
@@ -155,7 +154,6 @@ test('cannot create schedule with rombel time conflict', function () {
     $guru2 = Guru::create([
         'user_id' => $guruUser2->id,
         'nip' => '1981'.rand(10000000, 99999999),
-        'specialization' => 'Test2',
         'is_active' => true,
     ]);
 
@@ -199,7 +197,7 @@ test('operator can update schedule day and time via drag', function () {
 
     $response->assertRedirect();
     expect($schedule->fresh()->day)->toBe('Rabu');
-    expect($schedule->fresh()->start_time)->toBe('10:00');
+    expect($schedule->fresh()->start_time)->toBe('10:00:00');
 });
 
 // ===== Delete =====
@@ -281,4 +279,30 @@ test('schedule day must be valid', function () {
     ]);
 
     $response->assertSessionHasErrors(['day']);
+});
+
+// ===== Tahun Ajaran Isolation =====
+
+test('cannot view schedules for rombel from inactive tahun ajaran', function () {
+    $user = createOperator();
+
+    // Buat tahun ajaran lain yang tidak aktif beserta rombelnya.
+    $inactiveTahunAjaran = TahunAjaran::create(['name' => '2023/2024', 'is_active' => false]);
+    [$guru, $subject, $rombel] = createScheduleFixtures($inactiveTahunAjaran);
+
+    Schedule::create([
+        'rombel_id' => $rombel->id,
+        'subject_id' => $subject->id,
+        'guru_id' => $guru->id,
+        'day' => 'Senin',
+        'start_time' => '08:00',
+        'end_time' => '08:45',
+    ]);
+
+    // Akses jadwal dengan rombel_id dari tahun ajaran tidak aktif.
+    $response = $this->actingAs($user)->get("/admin/academic/jadwal?rombel_id={$rombel->id}");
+
+    $response->assertSuccessful();
+    // Jadwal dari tahun ajaran tidak aktif tidak boleh muncul.
+    $response->assertInertia(fn ($page) => $page->where('schedules', []));
 });

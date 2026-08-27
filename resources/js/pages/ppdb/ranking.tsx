@@ -9,10 +9,11 @@ import {
     ArrowUpRight,
     Star
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/page-header';
 import AppLayout from '@/layouts/app-layout';
-import { BreadcrumbItem } from '@/types';
+import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
@@ -68,20 +69,12 @@ export default function Ranking({ registrations }: { registrations: Registration
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Ranking Seleksi PPDB" />
 
-            <div className="flex flex-col gap-8 p-6 md:p-10">
-                <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                    <div>
-                        <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-indigo-600">
-                            <Users className="h-4 w-4" /> Penerimaan Siswa Baru
-                        </div>
-                        <h1 className="mt-2 text-4xl font-black tracking-tight text-gray-900">
-                            Hasil Ranking <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-blue-600">Seleksi Akademik</span>
-                        </h1>
-                        <p className="mt-2 text-lg text-gray-600">
-                            Daftar pendaftar terverifikasi diurutkan berdasarkan nilai rerata tertinggi.
-                        </p>
-                    </div>
-                </div>
+            <div className="flex h-full flex-1 flex-col gap-6">
+                <PageHeader
+                    title="Hasil Ranking Seleksi Akademik"
+                    description="Daftar pendaftar terverifikasi diurutkan berdasarkan nilai rerata tertinggi."
+                    icon={<Trophy className="size-5" />}
+                />
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                     <div className="rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
@@ -146,13 +139,13 @@ export default function Ranking({ registrations }: { registrations: Registration
                                                     <UserCircle className="h-8 w-8" />
                                                 </div>
                                                 <div>
-                                                    <div className="text-lg font-bold text-gray-900 line-clamp-1 uppercase">{reg.name}</div>
+                                                    <div className="text-lg font-bold text-foreground line-clamp-1 uppercase">{reg.name}</div>
                                                     <div className="text-xs font-mono font-medium text-indigo-600">{reg.registration_number}</div>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="px-6 py-6">
-                                            <div className="text-sm font-medium text-gray-600 italic">
+                                            <div className="text-sm font-medium text-muted-foreground italic">
                                                 {reg.asal_sekolah}
                                             </div>
                                         </td>

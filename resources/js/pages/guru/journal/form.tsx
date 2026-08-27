@@ -1,12 +1,13 @@
 import { Head, useForm, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
 import { BookOpen, Save, ArrowLeft, AlertTriangle, Image as ImageIcon, X, Plus } from 'lucide-react';
+import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PageHeader } from '@/components/page-header';
+import AppLayout from '@/layouts/app-layout';
 import { index as jadwalIndex } from '@/routes/guru/jadwal';
 import { store as journalStore } from '@/routes/guru/jadwal/journal';
-import { FormEvent } from 'react';
+import type { BreadcrumbItem } from '@/types';
 
 interface Journal {
     id: number;
@@ -61,16 +62,16 @@ export default function JournalForm({ schedule, date, journal, isInval }: PagePr
             <Head title={`Jurnal KBM - ${schedule.subject.name}`} />
 
             <div className="space-y-6 md:space-y-8 w-full max-w-3xl mx-auto pb-20">
-                <div className="flex items-center gap-4">
-                    <Link href={jadwalIndex({ query: { date } }).url} className="p-2 border rounded-full hover:bg-slate-100 transition-colors bg-white shadow-sm">
-                        <ArrowLeft className="w-5 h-5 text-slate-600" />
+                <div className="flex items-center gap-3">
+                    <Link href={jadwalIndex({ query: { date } }).url} className="flex size-9 shrink-0 items-center justify-center rounded-full border bg-white shadow-sm transition-[background-color] hover:bg-slate-100">
+                        <ArrowLeft className="size-4 text-slate-600" />
                     </Link>
-                    <div>
-                        <h1 className="text-3xl font-bold text-slate-800">Jurnal KBM</h1>
-                        <p className="text-slate-500 text-lg">
-                            {schedule.subject.name} • Kelas {schedule.rombel.tingkat} - {schedule.rombel.name} • {date}
-                        </p>
-                    </div>
+                    <PageHeader
+                        title="Jurnal KBM"
+                        description={`${schedule.subject.name} • Kelas ${schedule.rombel.tingkat} - ${schedule.rombel.name} • ${date}`}
+                        icon={<BookOpen className="size-5" />}
+                        className="flex-1"
+                    />
                 </div>
 
                 {isInval && (
@@ -86,7 +87,7 @@ export default function JournalForm({ schedule, date, journal, isInval }: PagePr
                             <BookOpen className="w-5 h-5 text-emerald-600" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-bold text-slate-800">
+                            <h2 className="text-lg font-bold text-foreground">
                                 {journal ? 'Edit Jurnal' : 'Buat Jurnal Baru'}
                             </h2>
                             <p className="text-sm text-slate-500">Catat topik dan deskripsi materi yang telah disampaikan.</p>

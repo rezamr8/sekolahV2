@@ -1,31 +1,28 @@
 import { Head, useForm, router } from '@inertiajs/react';
-import { 
-    Users, 
-    Plus, 
-    Trash2, 
+import { Link } from '@inertiajs/react';
+import debounce from 'lodash/debounce';
+import {
+    Users,
+    Plus,
+    Trash2,
     Edit2,
     Save,
     RotateCcw,
     GraduationCap,
     UserCircle,
     Eye,
-    Search
+    Search,
+    School
 } from 'lucide-react';
-import { Link } from '@inertiajs/react';
+import { useState, useCallback, useEffect } from 'react';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { 
-    Select, 
-    SelectContent, 
-    SelectItem, 
-    SelectTrigger, 
-    SelectValue 
-} from '@/components/ui/select';
+import { PageHeader } from '@/components/page-header';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { useState, useCallback, useEffect } from 'react';
-import debounce from 'lodash/debounce';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -82,6 +79,7 @@ export default function Index({
 }) {
     const [editingId, setEditingId] = useState<number | null>(null);
     const [searchTerm, setSearchTerm] = useState(filters?.search || '');
+    const [rombelToDelete, setRombelToDelete] = useState<Rombel | null>(null);
 
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
@@ -101,15 +99,18 @@ export default function Index({
         setSearchTerm(e.target.value);
     };
 
+    const activeTahunAjaran = tahunAjarans.find(ta => ta.is_active);
+
     const { data, setData, post, put, delete: destroy, processing, reset, errors } = useForm({
         name: '',
-        tingkat: '',
-        tahun_ajaran_id: '',
+        tingkat: '10',
+        tahun_ajaran_id: activeTahunAjaran ? activeTahunAjaran.id.toString() : '',
         guru_id: '',
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
         if (editingId) {
             put(`/admin/academic/rombel/${editingId}`, {
                 onSuccess: () => {
@@ -141,9 +142,11 @@ export default function Index({
         reset();
     };
 
-    const handleDelete = (id: number) => {
-        if (confirm('Apakah Anda yakin ingin menghapus rombel ini?')) {
-            destroy(`/admin/academic/rombel/${id}`);
+    const handleConfirmDelete = () => {
+        if (rombelToDelete) {
+            destroy(`/admin/academic/rombel/${rombelToDelete.id}`, {
+                onSuccess: () => setRombelToDelete(null),
+            });
         }
     };
 
@@ -151,23 +154,18 @@ export default function Index({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Manajemen Rombel" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-8">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-                            Rombongan Belajar (Rombel)
-                        </h1>
-                        <p className="text-gray-600">
-                            Kelola kelas dan penugasan wali kelas.
-                        </p>
-                    </div>
-                </div>
+            <div className="flex h-full flex-1 flex-col gap-6">
+                <PageHeader
+                    title="Rombongan Belajar (Rombel)"
+                    description="Kelola kelas dan penugasan wali kelas."
+                    icon={<School className="size-5" />}
+                />
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     {/* Form Section */}
                     <div className="lg:col-span-1">
                         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                            <h2 className="mb-4 text-lg font-bold text-gray-900">
+                            <h2 className="mb-4 text-lg font-bold text-foreground">
                                 {editingId ? 'Edit Rombel' : 'Tambah Rombel'}
                             </h2>
                             <form onSubmit={handleSubmit} className="space-y-4">
@@ -293,7 +291,7 @@ export default function Index({
                             <div className="w-full overflow-auto text-sm">
                                 <table className="w-full border-collapse">
                                     <thead>
-                                        <tr className="bg-gray-50 text-left font-semibold text-gray-600">
+                                        <tr className="bg-gray-50 text-left font-semibold text-muted-foreground">
                                             <th className="px-6 py-4 uppercase tracking-wider">Rombel</th>
                                             <th className="px-6 py-4 uppercase tracking-wider">Tahun Ajaran</th>
                                             <th className="px-6 py-4 uppercase tracking-wider">Wali Kelas</th>
@@ -309,7 +307,7 @@ export default function Index({
                                                             <GraduationCap className="h-5 w-5" />
                                                         </div>
                                                         <div className="flex flex-col">
-                                                            <span className="font-bold text-gray-900 uppercase">
+                                                            <span className="font-bold text-foreground uppercase">
                                                                 {rombel.name}
                                                             </span>
                                                             <span className="text-xs text-gray-500">
@@ -319,7 +317,7 @@ export default function Index({
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <Badge variant="outline" className="font-mono text-gray-600">
+                                                    <Badge variant="outline" className="font-mono text-muted-foreground">
                                                         {rombel.tahun_ajaran.name}
                                                     </Badge>
                                                 </td>
@@ -357,7 +355,7 @@ export default function Index({
                                                             variant="ghost" 
                                                             size="icon"
                                                             className="h-8 w-8 text-red-600 hover:bg-red-50 hover:text-red-700"
-                                                            onClick={() => handleDelete(rombel.id)}
+                                                            onClick={() => setRombelToDelete(rombel)}
                                                         >
                                                             <Trash2 className="h-4 w-4" />
                                                         </Button>
@@ -379,13 +377,14 @@ export default function Index({
                             {/* Pagination */}
                             <div className="flex items-center justify-between border-t bg-gray-50 px-6 py-4">
                                 <div className="text-xs text-gray-500 font-medium">
-                                    Displaying <span className="text-gray-900">{rombels.from || 0}</span> to <span className="text-gray-900">{rombels.to || 0}</span> of <span className="text-gray-900">{rombels.total}</span> rombels
+                                    Displaying <span className="text-foreground">{rombels.from || 0}</span> to <span className="text-foreground">{rombels.to || 0}</span> of <span className="text-foreground">{rombels.total}</span> rombels
                                 </div>
                                 <div className="flex items-center gap-1">
                                     {rombels.links.map((link: any, i: number) => {
                                         if (!link.url && (link.label.includes('Previous') || link.label.includes('Next'))) {
                                             return null;
                                         }
+
                                         return (
                                             <Button
                                                 key={i}
@@ -412,6 +411,23 @@ export default function Index({
                         </div>
                     </div>
                 </div>
+
+                {/* Delete Confirmation Dialog */}
+                <ConfirmationDialog
+                    open={Boolean(rombelToDelete)}
+                    onOpenChange={(open) => !open && setRombelToDelete(null)}
+                    title="Hapus Rombongan Belajar?"
+                    description={
+                        <span>
+                            Apakah Anda yakin ingin menghapus rombel <strong>{rombelToDelete?.name} (Tingkat {rombelToDelete?.tingkat})</strong>? Tindakan ini tidak dapat dibatalkan.
+                        </span>
+                    }
+                    confirmLabel="Ya, Hapus Rombel"
+                    cancelLabel="Batal"
+                    variant="destructive"
+                    loading={processing}
+                    onConfirm={handleConfirmDelete}
+                />
             </div>
         </AppLayout>
     );

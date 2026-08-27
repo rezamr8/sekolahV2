@@ -1,16 +1,17 @@
-import { useState } from 'react';
 import { Head, Link, useForm, router } from '@inertiajs/react';
-import { Calendar, Plus, Search, Trash2, BookOpen, Clock, UserCheck, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
+import { Calendar, Plus, Search, Trash2, BookOpen, Clock, UserCheck, AlertTriangle } from 'lucide-react';
+import { useState } from 'react';
 
+import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import InputError from '@/components/input-error';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 
@@ -62,16 +63,17 @@ export default function Index({ invals, gurus, schedules, filters }: any) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Manajemen Guru Inval" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-8">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight">Guru Inval (Pengganti)</h1>
-                        <p className="text-muted-foreground">Kelola penugasan guru pengganti (inval) untuk jadwal kelas.</p>
-                    </div>
-                    <Button onClick={() => setIsAddModalOpen(true)} className="bg-amber-600 hover:bg-amber-700 text-white">
-                        <Plus className="mr-2 h-4 w-4" /> Tugaskan Guru Inval
-                    </Button>
-                </div>
+            <div className="flex h-full flex-1 flex-col gap-6">
+                <PageHeader
+                    title="Guru Inval (Pengganti)"
+                    description="Kelola penugasan guru pengganti (inval) untuk jadwal kelas."
+                    icon={<Calendar className="size-5" />}
+                    actions={
+                        <Button onClick={() => setIsAddModalOpen(true)} className="bg-amber-600 hover:bg-amber-700 text-white">
+                            <Plus className="size-4" /> Tugaskan Guru Inval
+                        </Button>
+                    }
+                />
 
                 <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
                     <div className="flex items-center justify-between border-b bg-muted/30 p-4">

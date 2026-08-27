@@ -9,12 +9,13 @@ import {
     Save,
     RotateCcw
 } from 'lucide-react';
+import { useState } from 'react';
+import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -46,6 +47,7 @@ export default function Index({ tahunAjarans }: { tahunAjarans: TahunAjaran[] })
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
         if (editingId) {
             put(`/admin/academic/tahun-ajaran/${editingId}`, {
                 onSuccess: () => {
@@ -90,23 +92,18 @@ export default function Index({ tahunAjarans }: { tahunAjarans: TahunAjaran[] })
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Manajemen Tahun Ajaran" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-8">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-                            Tahun Ajaran
-                        </h1>
-                        <p className="text-gray-600">
-                            Kelola periode akademik sekolah.
-                        </p>
-                    </div>
-                </div>
+            <div className="flex h-full flex-1 flex-col gap-6">
+                <PageHeader
+                    title="Tahun Ajaran"
+                    description="Kelola periode akademik sekolah."
+                    icon={<Calendar className="size-5" />}
+                />
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     {/* Form Section */}
                     <div className="lg:col-span-1">
                         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                            <h2 className="mb-4 text-lg font-bold text-gray-900">
+                            <h2 className="mb-4 text-lg font-bold text-foreground">
                                 {editingId ? 'Edit Tahun Ajaran' : 'Tambah Tahun Ajaran'}
                             </h2>
                             <form onSubmit={handleSubmit} className="space-y-4">
@@ -172,7 +169,7 @@ export default function Index({ tahunAjarans }: { tahunAjarans: TahunAjaran[] })
                             <div className="w-full overflow-auto text-sm">
                                 <table className="w-full border-collapse">
                                     <thead>
-                                        <tr className="bg-gray-50 text-left font-semibold text-gray-600">
+                                        <tr className="bg-gray-50 text-left font-semibold text-muted-foreground">
                                             <th className="px-6 py-4 uppercase tracking-wider">Tahun Ajaran</th>
                                             <th className="px-6 py-4 uppercase tracking-wider text-center">Status</th>
                                             <th className="px-6 py-4 uppercase tracking-wider text-center">Jalur Seleksi</th>
@@ -187,7 +184,7 @@ export default function Index({ tahunAjarans }: { tahunAjarans: TahunAjaran[] })
                                                         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                                                             <Calendar className="h-5 w-5" />
                                                         </div>
-                                                        <span className="font-bold text-gray-900 uppercase">
+                                                        <span className="font-bold text-foreground uppercase">
                                                             {ta.name}
                                                         </span>
                                                     </div>

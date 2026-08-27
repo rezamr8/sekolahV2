@@ -6,8 +6,10 @@ import {
     GripVertical,
     AlertTriangle,
 } from 'lucide-react';
+import { useState, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PageHeader } from '@/components/page-header';
 import {
     Select,
     SelectContent,
@@ -17,7 +19,6 @@ import {
 } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { useState, useRef, useCallback } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Akademik', href: '#' },
@@ -86,6 +87,7 @@ function getSubjectColor(subjectId: number): string {
 
 function timeToMinutes(time: string): number {
     const [h, m] = time.split(':').map(Number);
+
     return h * 60 + m;
 }
 
@@ -93,6 +95,7 @@ function getSlotSpan(startTime: string, endTime: string): number {
     const startMin = timeToMinutes(startTime);
     const endMin = timeToMinutes(endTime);
     const slotDuration = 45;
+
     return Math.max(1, Math.round((endMin - startMin) / slotDuration));
 }
 
@@ -154,6 +157,7 @@ export default function Index({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
         if (editingSchedule) {
             put(`/admin/academic/jadwal/${editingSchedule.id}`, {
                 onSuccess: () => {
@@ -179,7 +183,10 @@ export default function Index({
     };
 
     const openCreateForm = (day: string, time: string) => {
-        if (!isOperator || !selectedRombelId) return;
+        if (!isOperator || !selectedRombelId) {
+return;
+}
+
         const endMinutes = timeToMinutes(time) + 45;
         const endTime = `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`;
         setEditingSchedule(null);
@@ -195,7 +202,10 @@ export default function Index({
     };
 
     const openEditForm = (schedule: Schedule) => {
-        if (!isOperator) return;
+        if (!isOperator) {
+return;
+}
+
         setEditingSchedule(schedule);
         setData({
             rombel_id: schedule.rombel_id.toString(),
@@ -209,7 +219,10 @@ export default function Index({
     };
 
     const handleDragStart = (e: React.DragEvent, schedule: Schedule) => {
-        if (!isOperator) return;
+        if (!isOperator) {
+return;
+}
+
         dragItem.current = schedule;
         e.dataTransfer.effectAllowed = 'move';
         const el = e.currentTarget as HTMLElement;
@@ -237,7 +250,10 @@ export default function Index({
         e.preventDefault();
         setDragOverSlot(null);
         const schedule = dragItem.current;
-        if (!schedule || !isOperator) return;
+
+        if (!schedule || !isOperator) {
+return;
+}
 
         const originalStart = schedule.start_time.substring(0, 5);
         const originalEnd = schedule.end_time.substring(0, 5);
@@ -267,9 +283,11 @@ export default function Index({
 
     const isSlotOccupied = (day: string, time: string): boolean => {
         const timeMin = timeToMinutes(time);
+
         return !!schedules?.some((s) => {
             const startMin = timeToMinutes(s.start_time.substring(0, 5));
             const endMin = timeToMinutes(s.end_time.substring(0, 5));
+
             return s.day === day && timeMin >= startMin && timeMin < endMin;
         });
     };
@@ -278,20 +296,14 @@ export default function Index({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Jadwal Pelajaran" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-8">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-                            Jadwal Pelajaran
-                        </h1>
-                        <p className="text-gray-600">
-                            {isOperator
-                                ? 'Kelola jadwal pelajaran per kelas. Drag & drop untuk memindahkan.'
-                                : 'Lihat jadwal pelajaran per kelas.'}
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-3">
+            <div className="flex h-full flex-1 flex-col gap-6">
+                <PageHeader
+                    title="Jadwal Pelajaran"
+                    description={isOperator
+                        ? 'Kelola jadwal pelajaran per kelas. Drag & drop untuk memindahkan.'
+                        : 'Lihat jadwal pelajaran per kelas.'}
+                    icon={<CalendarClock className="size-5" />}
+                    actions={
                         <Select
                             value={selectedRombelId?.toString() || ''}
                             onValueChange={handleRombelChange}
@@ -307,14 +319,14 @@ export default function Index({
                                 ))}
                             </SelectContent>
                         </Select>
-                    </div>
-                </div>
+                    }
+                />
 
                 {!selectedRombelId ? (
                     <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 p-12">
                         <div className="text-center">
                             <CalendarClock className="mx-auto mb-4 h-16 w-16 text-gray-300" />
-                            <h3 className="text-lg font-semibold text-gray-600">Pilih Kelas</h3>
+                            <h3 className="text-lg font-semibold text-muted-foreground">Pilih Kelas</h3>
                             <p className="text-sm text-gray-400">Pilih rombel untuk melihat jadwalnya.</p>
                         </div>
                     </div>
@@ -438,7 +450,7 @@ export default function Index({
                 {showForm && isOperator && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
                         <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-2xl mx-4">
-                            <h2 className="mb-4 text-lg font-bold text-gray-900">
+                            <h2 className="mb-4 text-lg font-bold text-foreground">
                                 {editingSchedule ? 'Edit Jadwal' : 'Tambah Jadwal'}
                             </h2>
                             <form onSubmit={handleSubmit} className="space-y-4">
@@ -450,6 +462,7 @@ export default function Index({
                                         value={data.subject_id}
                                         onValueChange={(val) => {
                                             const filteredGurus = gurus?.filter(g => g.subjects?.some(s => s.id.toString() === val));
+
                                             if (filteredGurus?.length === 1) {
                                                 setData(d => ({ ...d, subject_id: val, guru_id: filteredGurus[0].id.toString() }));
                                             } else {

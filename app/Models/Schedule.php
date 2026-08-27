@@ -49,4 +49,25 @@ class Schedule extends Model
     {
         return $this->hasMany(TeachingJournal::class);
     }
+
+    /**
+     * Determine if the given guru is authorized to teach this schedule on the
+     * given date, either as the regular teacher or as an assigned substitute
+     * (guru inval) for that specific date.
+     */
+    public function isTaughtBy(Guru $guru, ?string $date = null): bool
+    {
+        if ((int) $this->guru_id === (int) $guru->id) {
+            return true;
+        }
+
+        if ($date === null) {
+            return false;
+        }
+
+        return $this->invals()
+            ->where('guru_id', $guru->id)
+            ->whereDate('date', $date)
+            ->exists();
+    }
 }

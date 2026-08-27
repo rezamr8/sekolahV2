@@ -7,6 +7,16 @@
                 "/home/rezamr/sekolahV2/artisan",
                 "boost:mcp"
             ]
+        },
+        "agentmemory": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@agentmemory/mcp"
+            ],
+            "env": {
+                "AGENTMEMORY_URL": "http://localhost:3111"
+            }
         }
     }
 }

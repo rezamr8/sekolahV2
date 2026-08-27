@@ -1,13 +1,14 @@
 import { Head, useForm } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
+import { Link } from '@inertiajs/react';
 import { Calendar, Save, CheckCircle, ArrowLeft } from 'lucide-react';
+import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PageHeader } from '@/components/page-header';
+import AppLayout from '@/layouts/app-layout';
 import { index as jadwalIndex } from '@/routes/guru/jadwal';
 import { store as attendanceStore } from '@/routes/guru/jadwal/attendance';
-import { FormEvent } from 'react';
-import { Link } from '@inertiajs/react';
+import type { BreadcrumbItem } from '@/types';
 
 interface Student {
     id: number;
@@ -70,21 +71,23 @@ export default function AttendanceForm({ schedule, date, students }: PageProps) 
             <Head title={`Absensi ${schedule.subject.name}`} />
 
             <div className="space-y-6 md:space-y-8 w-full max-w-5xl mx-auto pb-20">
-                <div className="flex items-center gap-4">
-                    <Link href={jadwalIndex({ query: { date } }).url} className="p-2 border rounded-full hover:bg-slate-100 transition-colors bg-white shadow-sm">
-                        <ArrowLeft className="w-5 h-5 text-slate-600" />
+                <div className="flex items-center gap-3">
+                    <Link href={jadwalIndex({ query: { date } }).url} className="flex size-9 shrink-0 items-center justify-center rounded-full border bg-white shadow-sm transition-[background-color] hover:bg-slate-100">
+                        <ArrowLeft className="size-4 text-slate-600" />
                     </Link>
-                    <div>
-                        <h1 className="text-3xl font-bold text-slate-800">Absensi: {schedule.subject.name}</h1>
-                        <p className="text-slate-500 text-lg">Kelas {schedule.rombel.tingkat} - {schedule.rombel.name} • Tanggal: {date}</p>
-                    </div>
+                    <PageHeader
+                        title={`Absensi: ${schedule.subject.name}`}
+                        description={`Kelas ${schedule.rombel.tingkat} - ${schedule.rombel.name} • Tanggal: ${date}`}
+                        icon={<Calendar className="size-5" />}
+                        className="flex-1"
+                    />
                 </div>
 
                 <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden grid">
                     <form onSubmit={submit}>
                         <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/50">
                             <div>
-                                <h2 className="text-lg font-bold text-slate-800">Daftar Siswa</h2>
+                                <h2 className="text-lg font-bold text-foreground">Daftar Siswa</h2>
                                 <p className="text-sm text-slate-500">Total {students.length} siswa dalam rombongan belajar ini.</p>
                             </div>
                             <div className="flex bg-white rounded-xl shadow-sm border border-slate-200 p-1">
@@ -115,6 +118,7 @@ export default function AttendanceForm({ schedule, date, students }: PageProps) 
                                                 <div className="flex items-center justify-center gap-2">
                                                     {statusOptions.map(opt => {
                                                         const isSelected = student.status === opt.value;
+
                                                         return (
                                                             <button
                                                                 key={opt.value}

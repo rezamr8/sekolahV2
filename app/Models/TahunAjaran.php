@@ -45,4 +45,9 @@ class TahunAjaran extends Model
     {
         return $this->hasMany(Rombel::class);
     }
+
+    public function semesters(): HasMany
+    {
+        return $this->hasMany(Semester::class);
+    }
 }

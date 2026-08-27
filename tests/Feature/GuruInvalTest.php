@@ -102,3 +102,18 @@ test('staf akademik can delete guru inval', function () {
         'id' => $inval->id,
     ]);
 });
+
+test('cannot assign guru as inval for their own schedule', function () {
+    $response = actingAs($this->staf)->post('/admin/academic/guru-inval', [
+        'schedule_id' => $this->schedule->id,
+        'guru_id' => $this->guruUtama->id, // owner of the schedule
+        'date' => '2026-03-23',
+        'reason' => 'Attempt self-inval',
+    ]);
+
+    $response->assertSessionHasErrors('guru_id');
+    $this->assertDatabaseMissing('guru_invals', [
+        'schedule_id' => $this->schedule->id,
+        'guru_id' => $this->guruUtama->id,
+    ]);
+});

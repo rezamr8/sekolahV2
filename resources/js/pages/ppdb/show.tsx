@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
     FileText,
@@ -8,7 +9,9 @@ import {
     XCircle,
     RotateCcw,
     Pencil,
+    UserPlus,
 } from 'lucide-react';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,6 +34,10 @@ export default function Show({ registration }: { registration: any }) {
         },
     ];
 
+    const [acceptDialogOpen, setAcceptDialogOpen] = useState(false);
+    const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
+    const [resetDialogOpen, setResetDialogOpen] = useState(false);
+
     const { post: postVerify, processing: verifying } = useForm();
     const { post: postAccept, processing: accepting } = useForm();
     const { post: postReject, processing: rejecting } = useForm();
@@ -40,22 +47,22 @@ export default function Show({ registration }: { registration: any }) {
         postVerify(`/admin/ppdb/${registration.id}/verify`);
     };
 
-    const handleAccept = () => {
-        if (confirm('Apakah Anda yakin ingin MENERIMA calon siswa ini? Ini akan membuat akun pengguna siswa.')) {
-            postAccept(`/admin/ppdb/${registration.id}/accept`);
-        }
+    const handleConfirmAccept = () => {
+        postAccept(`/admin/ppdb/${registration.id}/accept`, {
+            onSuccess: () => setAcceptDialogOpen(false),
+        });
     };
 
-    const handleReject = () => {
-        if (confirm('Apakah Anda yakin ingin MENOLAK pendaftaran ini?')) {
-            postReject(`/admin/ppdb/${registration.id}/reject`);
-        }
+    const handleConfirmReject = () => {
+        postReject(`/admin/ppdb/${registration.id}/reject`, {
+            onSuccess: () => setRejectDialogOpen(false),
+        });
     };
 
-    const handleReset = () => {
-        if (confirm('Apakah Anda yakin ingin mengatur ulang status ke PENDING? Ini akan menghapus data akademik terkait jika sudah pernah diterima.')) {
-            postReset(`/admin/ppdb/${registration.id}/reset-status`);
-        }
+    const handleConfirmReset = () => {
+        postReset(`/admin/ppdb/${registration.id}/reset-status`, {
+            onSuccess: () => setResetDialogOpen(false),
+        });
     };
 
     return (
@@ -66,7 +73,7 @@ export default function Show({ registration }: { registration: any }) {
 
             <div className="mx-auto flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4 md:max-w-4xl">
                 <div className="mb-4 flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold text-gray-900">
+                    <h1 className="text-2xl font-semibold text-foreground">
                         Registration Details
                     </h1>
                     <div className="flex gap-2">
@@ -83,10 +90,10 @@ export default function Show({ registration }: { registration: any }) {
                             <Button 
                                 variant="ghost" 
                                 size="icon" 
-                                onClick={handleReset} 
+                                onClick={() => setResetDialogOpen(true)} 
                                 disabled={resetting}
                                 title="Reset to Pending"
-                                className="text-gray-400 hover:text-gray-600"
+                                className="text-gray-400 hover:text-muted-foreground"
                             >
                                 <RotateCcw className="h-4 w-4" />
                             </Button>
@@ -96,7 +103,7 @@ export default function Show({ registration }: { registration: any }) {
                             <div className="flex gap-2">
                                 <Button 
                                     variant="destructive" 
-                                    onClick={handleReject} 
+                                    onClick={() => setRejectDialogOpen(true)} 
                                     disabled={rejecting}
                                     className="bg-red-500 hover:bg-red-600"
                                 >
@@ -112,29 +119,78 @@ export default function Show({ registration }: { registration: any }) {
                             <div className="flex gap-2">
                                 <Button 
                                     variant="destructive" 
-                                    onClick={handleReject} 
+                                    onClick={() => setRejectDialogOpen(true)} 
                                     disabled={rejecting}
                                     className="bg-red-500 hover:bg-red-600"
                                 >
                                     <XCircle className="mr-2 h-4 w-4" /> Reject
                                 </Button>
                                 <Button
-                                    onClick={handleAccept}
+                                    onClick={() => setAcceptDialogOpen(true)}
                                     disabled={accepting}
-                                    className="bg-green-600 hover:bg-green-700"
+                                    className="bg-emerald-600 hover:bg-emerald-700"
                                 >
-                                    Accept Student
+                                    <UserPlus className="mr-2 h-4 w-4" /> Accept Student
                                 </Button>
                             </div>
                         )}
                     </div>
                 </div>
 
+                {/* Modals for Confirmation */}
+                <ConfirmationDialog
+                    open={acceptDialogOpen}
+                    onOpenChange={setAcceptDialogOpen}
+                    title="Terima Calon Siswa?"
+                    description={
+                        <span>
+                            Apakah Anda yakin ingin menerima calon siswa <strong>{registration.name}</strong>? Sistem akan secara otomatis membuat akun login siswa (NIS), profil siswa, dan akun portal Orang Tua.
+                        </span>
+                    }
+                    confirmLabel="Ya, Terima Siswa"
+                    cancelLabel="Batal"
+                    variant="success"
+                    loading={accepting}
+                    onConfirm={handleConfirmAccept}
+                />
+
+                <ConfirmationDialog
+                    open={rejectDialogOpen}
+                    onOpenChange={setRejectDialogOpen}
+                    title="Tolak Pendaftaran Calon Siswa?"
+                    description={
+                        <span>
+                            Apakah Anda yakin ingin menolak pendaftaran calon siswa <strong>{registration.name}</strong>? Status akan diubah menjadi Rejected dan data akademik terkait akan dibersihkan.
+                        </span>
+                    }
+                    confirmLabel="Ya, Tolak Pendaftaran"
+                    cancelLabel="Batal"
+                    variant="destructive"
+                    loading={rejecting}
+                    onConfirm={handleConfirmReject}
+                />
+
+                <ConfirmationDialog
+                    open={resetDialogOpen}
+                    onOpenChange={setResetDialogOpen}
+                    title="Reset Status ke Pending?"
+                    description={
+                        <span>
+                            Mengatur ulang status calon siswa <strong>{registration.name}</strong> ke <strong>Pending</strong> akan menghapus akun pengguna siswa dan data profil akademik yang telah dibuat sebelumnya.
+                        </span>
+                    }
+                    confirmLabel="Ya, Reset ke Pending"
+                    cancelLabel="Batal"
+                    variant="warning"
+                    loading={resetting}
+                    onConfirm={handleConfirmReset}
+                />
+
                 <Card className="border-gray-200 bg-white shadow-sm">
                     <CardHeader>
                         <div className="flex items-center justify-between">
                             <div>
-                                <CardTitle className="text-gray-900">
+                                <CardTitle className="text-foreground">
                                     {registration.name}
                                 </CardTitle>
                                 <CardDescription className="text-gray-500 uppercase">
@@ -163,7 +219,7 @@ export default function Show({ registration }: { registration: any }) {
                                 <span className="text-xs text-gray-500 uppercase">
                                     NIK
                                 </span>
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                     {registration.nik}
                                 </span>
                             </div>
@@ -171,7 +227,7 @@ export default function Show({ registration }: { registration: any }) {
                                 <span className="text-xs text-gray-500 uppercase">
                                     NISN
                                 </span>
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                     {registration.nisn || '-'}
                                 </span>
                             </div>
@@ -179,7 +235,7 @@ export default function Show({ registration }: { registration: any }) {
                                 <span className="text-xs text-gray-500 uppercase">
                                     Tempat Lahir
                                 </span>
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                     {registration.tempat_lahir}
                                 </span>
                             </div>
@@ -187,7 +243,7 @@ export default function Show({ registration }: { registration: any }) {
                                 <span className="text-xs text-gray-500 uppercase">
                                     Tanggal Lahir
                                 </span>
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                     {new Date(
                                         registration.tanggal_lahir,
                                     ).toLocaleDateString()}
@@ -197,7 +253,7 @@ export default function Show({ registration }: { registration: any }) {
                                 <span className="text-xs text-gray-500 uppercase">
                                     Alamat Lengkap
                                 </span>
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                     {registration.alamat}
                                 </span>
                             </div>
@@ -210,7 +266,7 @@ export default function Show({ registration }: { registration: any }) {
                                 <span className="text-xs text-gray-500 uppercase">
                                     Asal Sekolah
                                 </span>
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                     {registration.asal_sekolah}
                                 </span>
                             </div>
@@ -218,7 +274,7 @@ export default function Show({ registration }: { registration: any }) {
                                 <span className="text-xs text-gray-500 uppercase">
                                     Nama Orang Tua
                                 </span>
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                     {registration.nama_orang_tua}
                                 </span>
                             </div>
@@ -226,7 +282,7 @@ export default function Show({ registration }: { registration: any }) {
                                 <span className="text-xs text-gray-500 uppercase">
                                     No Telepon / WhatsApp
                                 </span>
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                     {registration.telepon}
                                 </span>
                             </div>
@@ -234,7 +290,7 @@ export default function Show({ registration }: { registration: any }) {
                                 <span className="text-xs text-gray-500 uppercase">
                                     Application Date
                                 </span>
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-foreground">
                                     {new Date(
                                         registration.created_at,
                                     ).toLocaleString()}
@@ -247,7 +303,7 @@ export default function Show({ registration }: { registration: any }) {
                         </div>
 
                         <div className="md:col-span-2">
-                            <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-gray-900">
+                            <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
                                 <FileText className="h-5 w-5 text-blue-600" />
                                 Berkas Persyaratan
                             </h3>
@@ -277,7 +333,7 @@ export default function Show({ registration }: { registration: any }) {
                                             <CardContent className="p-4">
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="flex-1">
-                                                        <p className="mb-1 text-sm font-medium text-gray-900">
+                                                        <p className="mb-1 text-sm font-medium text-foreground">
                                                             {label}
                                                         </p>
                                                         {media ? (
@@ -325,7 +381,7 @@ export default function Show({ registration }: { registration: any }) {
                                     <CardContent className="p-4">
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="flex-1">
-                                                <p className="mb-1 text-sm font-medium text-gray-900">
+                                                <p className="mb-1 text-sm font-medium text-foreground">
                                                     Pas Foto 3x4
                                                 </p>
                                                 {registration.media?.find(

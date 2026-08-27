@@ -1,16 +1,17 @@
-import AppLayout from '@/layouts/app-layout';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
 import { AlertCircle, ArrowRight, CheckCircle2, ChevronRight, Loader2, Save, Shuffle, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast, Toaster } from 'sonner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { PageHeader } from '@/components/page-header';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import AppLayout from '@/layouts/app-layout';
+import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -69,10 +70,12 @@ export default function Index({ tahunAjarans, rombels }: { tahunAjarans: TahunAj
     const handleGenerateDraft = async () => {
         if (selectedSourceRombels.length === 0 || selectedTargetRombels.length === 0) {
             toast.error('Pilih minimal satu rombel sumber dan satu rombel target');
+
             return;
         }
 
         setIsLoading(true);
+
         try {
             const response = await fetch('/admin/academic/kenaikan-kelas/draft', {
                 method: 'POST',
@@ -86,7 +89,9 @@ export default function Index({ tahunAjarans, rombels }: { tahunAjarans: TahunAj
                 }),
             });
 
-            if (!response.ok) throw new Error('Gagal menghasilkan draf');
+            if (!response.ok) {
+throw new Error('Gagal menghasilkan draf');
+}
 
             const result = await response.json();
             setDraftPlacements(result.placements);
@@ -99,11 +104,16 @@ export default function Index({ tahunAjarans, rombels }: { tahunAjarans: TahunAj
     };
 
     const handleMoveSiswa = (siswaId: number, fromRombelId: string, toRombelId: string) => {
-        if (!draftPlacements) return;
+        if (!draftPlacements) {
+return;
+}
 
         const newPlacements = { ...draftPlacements };
         const siswaIndex = newPlacements[fromRombelId].findIndex((s) => s.id === siswaId);
-        if (siswaIndex === -1) return;
+
+        if (siswaIndex === -1) {
+return;
+}
 
         const [siswa] = newPlacements[fromRombelId].splice(siswaIndex, 1);
         newPlacements[toRombelId].push(siswa);
@@ -112,7 +122,9 @@ export default function Index({ tahunAjarans, rombels }: { tahunAjarans: TahunAj
     };
 
     const handleSave = () => {
-        if (!draftPlacements) return;
+        if (!draftPlacements) {
+return;
+}
 
         setIsSaving(true);
         const placementsPayload: { [key: string]: number[] } = {};
@@ -139,6 +151,7 @@ export default function Index({ tahunAjarans, rombels }: { tahunAjarans: TahunAj
     const getGenderStats = (students: Siswa[]) => {
         const l = students.filter((s) => (s.profile?.jenis_kelamin || s.registration?.jenis_kelamin || 'L') === 'L').length;
         const p = students.length - l;
+
         return { l, p };
     };
 
@@ -147,13 +160,12 @@ export default function Index({ tahunAjarans, rombels }: { tahunAjarans: TahunAj
             <Head title="Kenaikan & Rolling Kelas" />
             <Toaster position="top-right" />
 
-            <div className="flex h-full flex-col gap-4 p-4 md:p-8">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Kenaikan & Rolling Kelas Berimbang</h1>
-                        <p className="text-muted-foreground">Pindahkan siswa antar tahun ajaran dengan komposisi gender yang seimbang.</p>
-                    </div>
-                </div>
+            <div className="flex h-full flex-col gap-4">
+                <PageHeader
+                    title="Kenaikan & Rolling Kelas Berimbang"
+                    description="Pindahkan siswa antar tahun ajaran dengan komposisi gender yang seimbang."
+                    icon={<Users className="size-5" />}
+                />
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     {/* Configurasi Panel */}
@@ -191,8 +203,11 @@ export default function Index({ tahunAjarans, rombels }: { tahunAjarans: TahunAj
                                                     id={`src-${r.id}`}
                                                     checked={selectedSourceRombels.includes(r.id)}
                                                     onChange={(e) => {
-                                                        if (e.target.checked) setSelectedSourceRombels([...selectedSourceRombels, r.id]);
-                                                        else setSelectedSourceRombels(selectedSourceRombels.filter((id) => id !== r.id));
+                                                        if (e.target.checked) {
+setSelectedSourceRombels([...selectedSourceRombels, r.id]);
+} else {
+setSelectedSourceRombels(selectedSourceRombels.filter((id) => id !== r.id));
+}
                                                     }}
                                                     className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                                                 />
@@ -237,8 +252,11 @@ export default function Index({ tahunAjarans, rombels }: { tahunAjarans: TahunAj
                                                     id={`trg-${r.id}`}
                                                     checked={selectedTargetRombels.includes(r.id)}
                                                     onChange={(e) => {
-                                                        if (e.target.checked) setSelectedTargetRombels([...selectedTargetRombels, r.id]);
-                                                        else setSelectedTargetRombels(selectedTargetRombels.filter((id) => id !== r.id));
+                                                        if (e.target.checked) {
+setSelectedTargetRombels([...selectedTargetRombels, r.id]);
+} else {
+setSelectedTargetRombels(selectedTargetRombels.filter((id) => id !== r.id));
+}
                                                     }}
                                                     className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                                                 />
@@ -381,6 +399,7 @@ export default function Index({ tahunAjarans, rombels }: { tahunAjarans: TahunAj
                                                                                         .filter(id => id !== rombelId)
                                                                                         .map(id => {
                                                                                             const r = rombels.find(r => r.id.toString() === id);
+
                                                                                             return (
                                                                                                 <SelectItem key={id} value={id} className="text-xs py-2">
                                                                                                     <div className="flex items-center gap-2">

@@ -1,11 +1,12 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { User, Search, School, UserCheck, Inbox, Eye } from 'lucide-react';
+import { useState, useCallback, useEffect } from 'react';
+import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { useState, useCallback, useEffect } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -34,22 +35,17 @@ export default function Index({ siswas, filters }: { siswas: any, filters: any }
     const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSearchTerm(e.target.value);
     };
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Manajemen Siswa" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-8">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight">
-                            Data Siswa Aktif
-                        </h1>
-                        <p className="text-muted-foreground">
-                            Monitoring data siswa yang telah terdaftar dan aktif
-                            belajar.
-                        </p>
-                    </div>
-                </div>
+            <div className="flex h-full flex-1 flex-col gap-6">
+                <PageHeader
+                    title="Data Siswa Aktif"
+                    description="Monitoring data siswa yang telah terdaftar dan aktif belajar."
+                    icon={<User className="size-5" />}
+                />
 
                 {/* Statistics Cards */}
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -199,6 +195,7 @@ export default function Index({ siswas, filters }: { siswas: any, filters: any }
                                 if (!link.url && (link.label.includes('Previous') || link.label.includes('Next'))) {
                                     return null;
                                 }
+
                                 return (
                                     <Button
                                         key={i}

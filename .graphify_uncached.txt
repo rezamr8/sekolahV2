@@ -1,0 +1,13 @@
+/home/rezamr/sekolahV2/compose.yaml
+/home/rezamr/sekolahV2/SIDEBAR_THEME_UPDATE.md
+/home/rezamr/sekolahV2/GEMINI.md
+/home/rezamr/sekolahV2/CLAUDE.md
+/home/rezamr/sekolahV2/DASHBOARD_FEATURES.md
+/home/rezamr/sekolahV2/AGENTS.md
+/home/rezamr/sekolahV2/design-system/sekolahv2/MASTER.md
+/home/rezamr/sekolahV2/public/robots.txt
+/home/rezamr/sekolahV2/.github/workflows/lint.yml
+/home/rezamr/sekolahV2/.github/workflows/tests.yml
+/home/rezamr/sekolahV2/public/apple-touch-icon.png
+/home/rezamr/sekolahV2/public/favicon.svg
+/home/rezamr/sekolahV2/public/images/hero-bg.png

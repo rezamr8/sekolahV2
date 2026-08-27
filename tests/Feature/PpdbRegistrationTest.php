@@ -13,6 +13,8 @@ beforeEach(function () {
 
     Role::firstOrCreate(['name' => 'Super Admin']);
     Role::firstOrCreate(['name' => 'Panitia PPDB']);
+    Role::firstOrCreate(['name' => 'Siswa']);
+    Role::firstOrCreate(['name' => 'Orang Tua']);
     Role::firstOrCreate(['name' => 'Siswa/Wali']);
 });
 
@@ -331,7 +333,7 @@ test('accepted registration creates user account with correct role', function ()
     $user = User::find($registration->fresh()->user_id);
 
     expect($user)->not->toBeNull()
-        ->and($user->hasRole('Siswa/Wali'))->toBeTrue();
+        ->and($user->hasRole('Siswa'))->toBeTrue();
 });
 
 // ===== Edge Cases Tests =====
@@ -405,6 +407,40 @@ test('ppdb registration accepts phone numbers with various formats', function ()
 
         $response->assertSessionHasNoErrors(['telepon']);
     }
+});
+
+test('admin can search and filter ppdb registrations', function () {
+    $admin = User::factory()->create()->assignRole('Panitia PPDB');
+
+    PpdbRegistration::factory()->create([
+        'name' => 'Budi Santoso',
+        'registration_number' => 'REG-20260101-BUDI1',
+        'status' => 'pending',
+    ]);
+
+    PpdbRegistration::factory()->create([
+        'name' => 'Siti Rahma',
+        'registration_number' => 'REG-20260101-SITI1',
+        'status' => 'verified',
+    ]);
+
+    // Test search by name
+    $response = $this->actingAs($admin)->get('/admin/ppdb?search=Budi');
+    $response->assertSuccessful();
+    $response->assertInertia(fn ($page) => $page
+        ->component('ppdb/index')
+        ->has('registrations.data', 1)
+        ->where('registrations.data.0.name', 'Budi Santoso')
+    );
+
+    // Test filter by status
+    $responseStatus = $this->actingAs($admin)->get('/admin/ppdb?status=verified');
+    $responseStatus->assertSuccessful();
+    $responseStatus->assertInertia(fn ($page) => $page
+        ->component('ppdb/index')
+        ->has('registrations.data', 1)
+        ->where('registrations.data.0.name', 'Siti Rahma')
+    );
 });
 
 // ===== Helper Functions =====
